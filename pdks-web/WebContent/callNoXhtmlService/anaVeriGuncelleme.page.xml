@@ -4,7 +4,7 @@
 	<rewrite pattern="/anaVeriGuncelleme" />
 	<action execute="#{anaVeriGuncelleme.guncellemeStart()}" on-postback="false" />
 	<navigation>
- 		<rule if-outcome="anaVeriGuncelleme">
+		<rule if-outcome="anaVeriGuncelleme">
 			<redirect view-id="#{menuItemConstant.home}" />
 		</rule>
 	</navigation>

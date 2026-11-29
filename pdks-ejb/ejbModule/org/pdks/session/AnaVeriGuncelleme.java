@@ -21,6 +21,7 @@ import org.hibernate.SQLQuery;
 import org.hibernate.Session;
 import org.jboss.seam.annotations.In;
 import org.jboss.seam.annotations.Name;
+import org.jboss.seam.annotations.Transactional;
 import org.jboss.seam.faces.Renderer;
 import org.pdks.entity.Departman;
 import org.pdks.entity.IzinHakedisHakki;
@@ -66,10 +67,10 @@ public class AnaVeriGuncelleme implements Serializable {
 	private String hataKonum;
 	private List<User> toList;
 	private List<PersonelIzin> izinList;
-	public static final String PARAMETER_KEY = "izinBakiyeGuncelleme";
-	private static boolean ozelKontrol = Boolean.FALSE;
+ 	private static boolean ozelKontrol = Boolean.FALSE;
 	private boolean zamanDurum = false;
 
+	@Transactional
 	public String guncellemeStart() {
 		Session session = null;
 		if (calisiyor == false) {
@@ -103,7 +104,7 @@ public class AnaVeriGuncelleme implements Serializable {
 						calisiyor = true;
 						session = PdksUtil.getSession(entityManager, Boolean.TRUE);
 						if (PdksUtil.getCanliSunucuDurum() == false && PdksUtil.getTestSunucuDurum() == false)
-							logger.info("params = " + paramsStr + " " + PdksUtil.getCurrentTimeStampStr());
+							logger.info("anaVeriGuncelleme?params=" + paramsStr + " " + PdksUtil.getCurrentTimeStampStr());
 						PdksAgent agent = null;
 						if (agentId != null)
 							agent = (PdksAgent) pdksEntityController.getSQLParamByAktifFieldObject(PdksAgent.TABLE_NAME, PdksAgent.COLUMN_NAME_ID, agentId, PdksAgent.class, session);
@@ -139,9 +140,8 @@ public class AnaVeriGuncelleme implements Serializable {
 								izinHakedisHesapla(false, session);
 						} else if (tip.equalsIgnoreCase("P")) {
 							String personelERPGuncellemeKey = PersonelERPGuncelleme.PARAMETER_KEY;
-							if (ortakIslemler.getParameterKeyHasStringValue(personelERPGuncellemeKey + "Update") == false && ortakIslemler.getGuncellemeDurum(Personel.TABLE_NAME, session)) {
+							if (ortakIslemler.getParameterKeyHasStringValue(personelERPGuncellemeKey + "Update") == false && ortakIslemler.getGuncellemeDurum(Personel.TABLE_NAME, session))
 								ortakIslemler.personelERPDBGuncelle(true, null, session);
-							}
 						}
 						if (agent != null)
 							logger.info(agent.getAciklama() + " out " + PdksUtil.getCurrentTimeStampStr());
