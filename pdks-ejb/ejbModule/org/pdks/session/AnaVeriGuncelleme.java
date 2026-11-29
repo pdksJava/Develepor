@@ -67,7 +67,7 @@ public class AnaVeriGuncelleme implements Serializable {
 	private String hataKonum;
 	private List<User> toList;
 	private List<PersonelIzin> izinList;
- 	private static boolean ozelKontrol = Boolean.FALSE;
+	private static boolean ozelKontrol = Boolean.FALSE;
 	private boolean zamanDurum = false;
 
 	@Transactional
@@ -91,7 +91,9 @@ public class AnaVeriGuncelleme implements Serializable {
 						if (string.indexOf("=") > 0) {
 							String[] params = string.split("=");
 							if (params.length == 2) {
-								String key = params[0].replaceAll(" ", "");
+								String key = params[0];
+								while (key.startsWith(" "))
+									key = key.substring(1);
 								if (key.equalsIgnoreCase("tip"))
 									tip = params[1];
 							}
