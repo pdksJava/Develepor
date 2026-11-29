@@ -75,6 +75,8 @@ public class ThreadAgent extends Thread implements Serializable {
 									} catch (Exception e) {
 										parametre = "";
 									}
+									while (parametre.startsWith(" "))
+										parametre = parametre.substring(1);
 									String adres = PdksUtil.replaceAllManuel(string, "login", programAdi.substring(0, index));
 									logger.info(agent.getAciklama() + " --> " + adres + " " + PdksUtil.getCurrentTimeStampStr());
 									PdksUtil.adresKontrol(adres + "?agentId=" + agent.getId() + (PdksUtil.hasStringValue(parametre) ? "&params=" + PdksUtil.getEncodeStringByBase64(parametre) : ""));
