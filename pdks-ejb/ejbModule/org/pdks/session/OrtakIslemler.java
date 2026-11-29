@@ -7854,7 +7854,7 @@ public class OrtakIslemler implements Serializable {
 				perNoList.add(personelERP.getPersonelNo());
 		}
 		if (adet != perNoList.size())
-			logger.info(adet + " " + perNoList.size());
+			logger.debug(adet + " " + perNoList.size());
 
 		perNoList = null;
 	}

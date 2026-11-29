@@ -1015,13 +1015,15 @@ public class MailManager implements Serializable {
 		if (!mailDataMap.isEmpty()) {
 			List<String> list = new ArrayList<String>();
 			for (String string : mailDataMap.keySet()) {
+				if (string == null || string.indexOf("@") < 1)
+					continue;
 				if (mailDataMap.size() > 1)
 					list.add("'" + string + "'");
 				else
 					list.add(string);
 			}
 			TreeMap<String, User> userMap = new TreeMap<String, User>();
-			List<User> userList = pdksEntityController.getSQLParamByAktifFieldList(User.TABLE_NAME, User.COLUMN_NAME_EMAIL, list, User.class, session);
+			List<User> userList = list.isEmpty() == false ? pdksEntityController.getSQLParamByFieldList(User.TABLE_NAME, User.COLUMN_NAME_EMAIL, list, User.class, session) : new ArrayList<User>();
 			List<String> pasifList = new ArrayList<String>();
 			if (userList != null)
 				for (User user : userList) {
