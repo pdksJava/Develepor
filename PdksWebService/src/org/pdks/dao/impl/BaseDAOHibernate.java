@@ -654,7 +654,7 @@ public class BaseDAOHibernate extends HibernateDaoSupport implements BaseDAO {
 					}
 					String parametreler = sb.toString();
 					sb = null;
-					sql = PdksUtil.replaceAll(sql, parametreKey, parametreler.indexOf(",") > 0 ? " IN ( " + parametreler + " ) " : " = " + parametreler);
+					sql = PdksUtil.replaceAll(sql, parametreKey, parametreler.indexOf(",") > 0 ? " in ( " + parametreler + " ) " : " = " + parametreler);
 				} else {
 					list = getObjectBySQLList(session, LIST_MAX_SIZE, sql, key, (Collection) object, class1);
 					devam = false;
@@ -721,7 +721,7 @@ public class BaseDAOHibernate extends HibernateDaoSupport implements BaseDAO {
 
 			String parametreler = strArray.toString();
 			strArray = null;
-			String sql = PdksUtil.replaceAll(sqlSTR, parametreKey, parametreler.indexOf(",") > 0 ? " IN ( " + parametreler + " ) " : " = " + parametreler);
+			String sql = PdksUtil.replaceAll(sqlSTR, parametreKey, parametreler.indexOf(",") > 0 ? " in ( " + parametreler + " ) " : " = " + parametreler);
 			session.clear();
 			if (readUnCommitted) {
 				queryReadUnCommitted = session.createSQLQuery(setTransactionIsolationLevel(TRANSACTION_ISOLATION_LEVEL_READ_UNCOMMITTED));

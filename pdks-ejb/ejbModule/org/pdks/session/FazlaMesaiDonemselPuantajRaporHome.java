@@ -1458,7 +1458,7 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 		HashMap fields = new HashMap();
 		sb.append("with PER_DATA as (");
 		sb.append(" select K.* from " + Personel.TABLE_NAME + " K " + PdksEntityController.getSelectLOCK());
-		sb.append(" where  K." + Personel.COLUMN_NAME_ID + " = " + seciliPersonel.getId());
+		sb.append(" where K." + Personel.COLUMN_NAME_ID + " = " + seciliPersonel.getId());
 		sb.append(" ), ");
 		sb.append(" DATA as (  ");
 		sb.append(" select K." + Personel.COLUMN_NAME_ID + " from PER_DATA K " + PdksEntityController.getSelectLOCK());
@@ -1484,7 +1484,7 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 		sb.append(" inner join " + CalismaModeli.TABLE_NAME + " CM " + PdksEntityController.getJoinLOCK() + " on CA." + CalismaModeliAy.COLUMN_NAME_CALISMA_MODELI + " = CM." + CalismaModeli.COLUMN_NAME_ID);
 		sb.append(" and CM." + CalismaModeli.COLUMN_NAME_ARGE + " is null ");
 		sb.append(" inner join DATA DA " + PdksEntityController.getJoinLOCK() + " on DA." + Personel.COLUMN_NAME_ID + " = PD." + PersonelDenklestirme.COLUMN_NAME_PERSONEL);
-		// sb.append(" and  PD." + PersonelDenklestirme.COLUMN_NAME_PERSONEL + "= " + personel.getId());
+		// sb.append(" and PD." + PersonelDenklestirme.COLUMN_NAME_PERSONEL + "= " + personel.getId());
 		personelSQLBagla(kimlikNo, sb, fields);
 		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " >= year( " + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + " ) * 100 + month(" + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + " ) ");
 		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " <= year( " + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI + " ) * 100 + month(" + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI + " ) ");
@@ -1548,9 +1548,9 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 			sb.append("  sum(coalesce(PD." + PersonelDenklestirme.COLUMN_NAME_KISMI_ODEME_SAAT + ",0)) " + PersonelDenklestirme.COLUMN_NAME_KISMI_ODEME_SAAT + " from " + DenklestirmeAy.TABLE_NAME + " D " + PdksEntityController.getSelectLOCK() + " ");
 			sb.append(" inner join " + PersonelDenklestirme.TABLE_NAME + " PD " + PdksEntityController.getJoinLOCK() + " on PD." + PersonelDenklestirme.COLUMN_NAME_DONEM + " = D." + DenklestirmeAy.COLUMN_NAME_ID);
 			if (perIdList.size() == 1)
-				sb.append(" and  PD." + PersonelDenklestirme.COLUMN_NAME_PERSONEL + "= " + seciliPersonel.getId());
+				sb.append(" and PD." + PersonelDenklestirme.COLUMN_NAME_PERSONEL + "= " + seciliPersonel.getId());
 			else {
-				sb.append(" and  PD." + PersonelDenklestirme.COLUMN_NAME_PERSONEL + " :pg ");
+				sb.append(" and PD." + PersonelDenklestirme.COLUMN_NAME_PERSONEL + " :pg ");
 				fields.put("pg", perIdList);
 			}
 			sb.append(" inner join " + CalismaModeliAy.TABLE_NAME + " CA " + PdksEntityController.getJoinLOCK() + " on PD." + PersonelDenklestirme.COLUMN_NAME_CALISMA_MODELI_AY + " = CA." + CalismaModeliAy.COLUMN_NAME_ID);
@@ -1928,7 +1928,7 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 		} else {
 			int donem1 = basYil * 100 + (basAy != null ? basAy : 1);
 			int donem2 = bitYil * 100 + (bitAy != null ? bitAy : 12);
-			sb.append(" where  D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " > = " + donem1 + " and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + "  < = " + donem2);
+			sb.append(" where D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " > = " + donem1 + " and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + "  < = " + donem2);
 		}
 
 		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DURUM + " = 0");

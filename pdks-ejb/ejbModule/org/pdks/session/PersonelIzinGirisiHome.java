@@ -1593,7 +1593,7 @@ public class PersonelIzinGirisiHome extends EntityHome<PersonelIzin> implements 
 			builder.append(" and O." + PersonelIzinOnay.COLUMN_NAME_PERSONEL_IZIN_ID + " = :izinId");
 			parametreMap.put("izinId", mailIzin.getId());
 		} else {
-			builder.append(" where I.BASLANGIC_ZAMANI <= :bitDate and I.BITIS_ZAMANI >= :basDate and IZIN_DURUMU IN (1,2) ");
+			builder.append(" where I.BASLANGIC_ZAMANI <= :bitDate and I.BITIS_ZAMANI >= :basDate and IZIN_DURUMU in (1,2) ");
 			parametreMap.put("bitDate", bitDate);
 			parametreMap.put("basDate", basDate);
 
@@ -1604,7 +1604,7 @@ public class PersonelIzinGirisiHome extends EntityHome<PersonelIzin> implements 
 			builder.append(" union   ");
 			builder.append(" select I.ONAY_ID from dbo.ONAY_BEKLEYEN_IZIN_VIEW I " + PdksEntityController.getSelectLOCK() + " ");
 			builder.append(" inner join " + PersonelIzinOnay.TABLE_NAME + " O " + PdksEntityController.getJoinLOCK() + " on O." + PersonelIzinOnay.COLUMN_NAME_ID + " = I.ONAY_ID ");
-			builder.append(" where KULLANICI_DURUM=0 and IZIN_DURUMU IN (1,2) and DEPARTMAN_ID= :departmanId ");
+			builder.append(" where KULLANICI_DURUM=0 and IZIN_DURUMU in (1,2) and DEPARTMAN_ID= :departmanId ");
 			builder.append(" and I.BASLANGIC_ZAMANI <= :bitDate1 and I.BITIS_ZAMANI >= :basDate1 ");
 			parametreMap.put("bitDate1", bitDate);
 			parametreMap.put("basDate1", basDate);
@@ -1667,8 +1667,8 @@ public class PersonelIzinGirisiHome extends EntityHome<PersonelIzin> implements 
 
 				while (!tumPersoneller.isEmpty() && (mailIzin == null || mailIzin.getId() == null)) {
 					builder = new StringBuilder();
-					builder.append(" select  I.ONAY_ID from dbo.ONAY_BEKLEYEN_IZIN_VIEW I " + PdksEntityController.getSelectLOCK() + " ");
-					builder.append(" where I.BASLANGIC_ZAMANI <= :bitDate and I.BITIS_ZAMANI >= :basDate and IZIN_DURUMU IN (1,2) and I.ONAY_ID is not null  ");
+					builder.append(" select I.ONAY_ID from dbo.ONAY_BEKLEYEN_IZIN_VIEW I " + PdksEntityController.getSelectLOCK() + " ");
+					builder.append(" where I.BASLANGIC_ZAMANI <= :bitDate and I.BITIS_ZAMANI >= :basDate and IZIN_DURUMU in (1,2) and I.ONAY_ID is not null  ");
 					for (Iterator iterator = tumPersoneller.iterator(); iterator.hasNext();) {
 						Personel pdksPersonel = (Personel) iterator.next();
 						if (onaylayanPersonel == null || !onaylayanPersonel.getId().equals(pdksPersonel.getId())) {
@@ -1741,7 +1741,7 @@ public class PersonelIzinGirisiHome extends EntityHome<PersonelIzin> implements 
 			fields.put("bitDate", bitDate);
 			fields.put("basDate", basDate);
 			builder = new StringBuilder();
-			builder.append(" select  I.* from dbo." + OnaylanmamisIzinIKView.TABLE_NAME + " I " + PdksEntityController.getSelectLOCK() + " ");
+			builder.append(" select I.* from dbo." + OnaylanmamisIzinIKView.TABLE_NAME + " I " + PdksEntityController.getSelectLOCK() + " ");
 			builder.append(" where I.BASLANGIC_ZAMANI <= :bitDate and I.BITIS_ZAMANI >= :basDate   ");
 			if (user.isIKAdmin() == false) {
 				fields.put("departmanId", departmanId);

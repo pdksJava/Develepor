@@ -1267,7 +1267,7 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 				sb.append(" left join " + VardiyaSaat.TABLE_NAME + " S " + PdksEntityController.getJoinLOCK() + " on S." + VardiyaSaat.COLUMN_NAME_ID + " = V." + VardiyaGun.COLUMN_NAME_VARDIYA_SAAT);
 				sb.append(" left join " + VardiyaEkSaat.TABLE_NAME + " ES " + PdksEntityController.getJoinLOCK() + " on ES." + VardiyaEkSaat.COLUMN_NAME_ID + " =  S." + VardiyaSaat.COLUMN_NAME_VARDIYA_EK_SAAT);
 				sb.append(" where P." + FazlaMesaiTalep.COLUMN_NAME_VARDIYA_GUN + " = :v");
-				sb.append(" and P." + FazlaMesaiTalep.COLUMN_NAME_BASLANGIC_ZAMANI + " < :b1  and P." + FazlaMesaiTalep.COLUMN_NAME_BITIS_ZAMANI + " > :b2 ");
+				sb.append(" and P." + FazlaMesaiTalep.COLUMN_NAME_BASLANGIC_ZAMANI + " < :b1 and P." + FazlaMesaiTalep.COLUMN_NAME_BITIS_ZAMANI + " > :b2 ");
 				if (fazlaMesaiTalep.getId() != null) {
 					sb.append(" and P." + FazlaMesaiTalep.COLUMN_NAME_ID + " <> :f");
 					fields.put("f", fazlaMesaiTalep.getId());
@@ -8410,7 +8410,7 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 		sb.append("		select V." + VardiyaGun.COLUMN_NAME_PERSONEL + ", max(V." + VardiyaGun.COLUMN_NAME_ID + ") " + FazlaMesaiTalep.COLUMN_NAME_VARDIYA_GUN + " from " + VardiyaGun.TABLE_NAME + " V " + PdksEntityController.getSelectLOCK());
 		sb.append("		inner join " + FazlaMesaiTalep.TABLE_NAME + " T " + PdksEntityController.getJoinLOCK() + " on T." + FazlaMesaiTalep.COLUMN_NAME_VARDIYA_GUN + " = V." + VardiyaGun.COLUMN_NAME_ID + " and T." + FazlaMesaiTalep.COLUMN_NAME_DURUM + " = 1");
 		sb.append("		inner join " + Personel.TABLE_NAME + " P " + PdksEntityController.getJoinLOCK() + " on P.ID = V." + VardiyaGun.COLUMN_NAME_PERSONEL);
-		sb.append("      and (V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " between P." + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + " and P." + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI + ")");
+		sb.append("     and (V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " between P." + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + " and P." + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI + ")");
 		sb.append("		where (V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " between :p1 and :p2) ");
 		sb.append("		and V." + VardiyaGun.COLUMN_NAME_PERSONEL + " :" + fieldName);
 		sb.append("		group by V." + VardiyaGun.COLUMN_NAME_PERSONEL);
@@ -9649,7 +9649,7 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 
 										str += vardiya.getId() + (iterator.hasNext() ? ", " : "");
 									}
-									str = " and " + Vardiya.COLUMN_NAME_ID + (list.size() == 1 ? " = " + str : " IN (" + str + ")");
+									str = " and " + Vardiya.COLUMN_NAME_ID + (list.size() == 1 ? " = " + str : " in (" + str + ")");
 									ozelMap.put(key, str);
 								}
 
@@ -9666,7 +9666,7 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 
 			sb = new StringBuilder();
 			sb.append("with VARDIYA_DATA as ( ");
-			sb.append("select 1 as OZEL_MODEL, V.ID " + CalismaModeliVardiya.COLUMN_NAME_VARDIYA + "  from " + Vardiya.TABLE_NAME + " V " + PdksEntityController.getSelectLOCK());
+			sb.append("select 1 as OZEL_MODEL, V.ID " + CalismaModeliVardiya.COLUMN_NAME_VARDIYA + " from " + Vardiya.TABLE_NAME + " V " + PdksEntityController.getSelectLOCK());
 			if (pd != null) {
 				if (pd.getCalismaModeliAy() != null) {
 					try {
@@ -9732,7 +9732,7 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 				sb.append(" left join " + IzinTipi.TABLE_NAME + " I " + PdksEntityController.getJoinLOCK() + " on I." + IzinTipi.COLUMN_NAME_DEPARTMAN + " = V." + Vardiya.COLUMN_NAME_DEPARTMAN + " and I." + IzinTipi.COLUMN_NAME_DURUM + " = 1 ");
 				sb.append(" and I." + IzinTipi.COLUMN_NAME_GIRIS_TIPI + " = 0 and I." + IzinTipi.COLUMN_NAME_BAKIYE_IZIN_TIPI + " is null");
 				sb.append(" where coalesce( V." + Vardiya.COLUMN_NAME_DEPARTMAN + ", " + personel.getSirket().getDepartman().getId() + " )  = " + personel.getSirket().getDepartman().getId() + " and V." + Vardiya.COLUMN_NAME_DURUM + " = 1 ");
-				sb.append(" and V." + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " IN ('" + Vardiya.TIPI_IZIN + "','" + Vardiya.TIPI_HASTALIK_RAPOR + "') and I." + IzinTipi.COLUMN_NAME_ID + " is null ");
+				sb.append(" and V." + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " in ('" + Vardiya.TIPI_IZIN + "','" + Vardiya.TIPI_HASTALIK_RAPOR + "') and I." + IzinTipi.COLUMN_NAME_ID + " is null ");
 			}
 			sb.append(" ) ");
 

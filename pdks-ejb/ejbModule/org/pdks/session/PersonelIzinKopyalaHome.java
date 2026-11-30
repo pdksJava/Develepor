@@ -481,7 +481,7 @@ public class PersonelIzinKopyalaHome extends EntityHome<PersonelIzin> implements
 		sb.append(" inner join " + IzinTipi.TABLE_NAME + " T " + PdksEntityController.getJoinLOCK() + " on T." + IzinTipi.COLUMN_NAME_ID + " = I." + PersonelIzin.COLUMN_NAME_IZIN_TIPI);
 		sb.append(" where I." + PersonelIzin.COLUMN_NAME_PERSONEL + " :pId");
 		if (idStr.length() > 0)
-			sb.append(" and I." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " IN (" + idStr + ") ");
+			sb.append(" and I." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " in (" + idStr + ") ");
 		sb.append(" order by I." + PersonelIzin.COLUMN_NAME_BASLANGIC_ZAMANI);
 		fields.put("pId", iliskiMap.keySet());
 		fields.put(PdksEntityController.MAP_KEY_SESSION, session);

@@ -4402,7 +4402,7 @@ public class OrtakIslemler implements Serializable {
 				perSb = null;
 				sb.append("select P.* from " + Personel.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
 				sb.append(" inner join " + Sirket.TABLE_NAME + " S " + PdksEntityController.getJoinLOCK() + " on S." + Sirket.COLUMN_NAME_ID + " = P." + Personel.COLUMN_NAME_SIRKET + " and S." + Sirket.COLUMN_NAME_PDKS + " = 1 ");
-				sb.append(" where P." + Personel.COLUMN_NAME_ID + " " + (str.indexOf(",") > 0 ? " IN ( " + str + " )" : " = " + str));
+				sb.append(" where P." + Personel.COLUMN_NAME_ID + " " + (str.indexOf(",") > 0 ? " in ( " + str + " )" : " = " + str));
 				sb.append(" and P." + Personel.COLUMN_NAME_MAIL_TAKIP + " = 1 ");
 
 				Long seciliSirketId = aramaSecenekleriPer.getSirketId();
@@ -4447,7 +4447,7 @@ public class OrtakIslemler implements Serializable {
 						list.clear();
 				}
 				if (!list.isEmpty()) {
-					sb.append(" and P." + Personel.COLUMN_NAME_TESIS + " IN (");
+					sb.append(" and P." + Personel.COLUMN_NAME_TESIS + " in (");
 					for (Iterator iterator = list.iterator(); iterator.hasNext();) {
 						Long long1 = (Long) iterator.next();
 						sb.append(" " + long1 + (iterator.hasNext() ? "," : ""));
@@ -6546,7 +6546,7 @@ public class OrtakIslemler implements Serializable {
 			Date oncekiHakEdisTarihi = cal.getTime();
 			if (bugun.after(oncekiHakEdisTarihi) && !donem.after(hakedisTarihi)) {
 				String bakiyeTarih = " convert(datetime,'" + PdksUtil.convertToDateString(donem, "yyyy") + "0101', 112)";
-				StringBuilder queryStr = new StringBuilder("select " + PersonelIzin.COLUMN_NAME_ID + " as IZIN_ID  from " + PersonelIzin.TABLE_NAME + " " + PdksEntityController.getSelectLOCK() + " ");
+				StringBuilder queryStr = new StringBuilder("select " + PersonelIzin.COLUMN_NAME_ID + " as IZIN_ID from " + PersonelIzin.TABLE_NAME + " " + PdksEntityController.getSelectLOCK() + " ");
 				queryStr.append(" where " + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " = " + bakiyeIzinTipi.getId() + " and " + PersonelIzin.COLUMN_NAME_BASLANGIC_ZAMANI + " = " + bakiyeTarih + " and PERSONEL_ID=" + personel.getId());
 				SQLQuery query1 = session.createSQLQuery(queryStr.toString());
 				queryStr = null;
@@ -6673,8 +6673,8 @@ public class OrtakIslemler implements Serializable {
 			HashMap map = new HashMap();
 			StringBuilder sb = new StringBuilder();
 			sb.append("select P.* from " + PersonelKGS.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
-			sb.append(" where P." + PersonelKGS.COLUMN_NAME_PERSONEL_ID + " is null and  P." + PersonelKGS.COLUMN_NAME_SICIL_NO + " like '9%' and LEN(P." + PersonelKGS.COLUMN_NAME_SICIL_NO + ") = 8 and ");
-			sb.append(" (NOT (UPPER(P." + PersonelKGS.COLUMN_NAME_ACIKLAMA + ") like '%İPTAL %'  or  UPPER(P." + PersonelKGS.COLUMN_NAME_ACIKLAMA + ") like '%IPTAL %'))");
+			sb.append(" where P." + PersonelKGS.COLUMN_NAME_PERSONEL_ID + " is null and P." + PersonelKGS.COLUMN_NAME_SICIL_NO + " like '9%' and LEN(P." + PersonelKGS.COLUMN_NAME_SICIL_NO + ") = 8 and ");
+			sb.append(" (NOT (UPPER(P." + PersonelKGS.COLUMN_NAME_ACIKLAMA + ") like '%İPTAL %' or UPPER(P." + PersonelKGS.COLUMN_NAME_ACIKLAMA + ") like '%IPTAL %'))");
 
 			if (session != null)
 				map.put(PdksEntityController.MAP_KEY_SESSION, session);
@@ -10933,8 +10933,8 @@ public class OrtakIslemler implements Serializable {
 						sb.append("select distinct V.* from " + Personel.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
 						sb.append(" inner join " + Sirket.TABLE_NAME + " S " + PdksEntityController.getJoinLOCK() + " on S." + Sirket.COLUMN_NAME_ID + " = P." + Personel.COLUMN_NAME_SIRKET);
 						sb.append(" inner join " + Vardiya.TABLE_NAME + " V " + PdksEntityController.getJoinLOCK() + " on V." + Vardiya.COLUMN_NAME_SUA + " = 1 and V." + Vardiya.COLUMN_NAME_DURUM + " = 1");
-						sb.append(" and  coalesce( V." + Vardiya.COLUMN_NAME_DEPARTMAN + ", S." + Sirket.COLUMN_NAME_DEPARTMAN + ") = S." + Sirket.COLUMN_NAME_DEPARTMAN);
-						sb.append(" and  coalesce( V." + Vardiya.COLUMN_NAME_SIRKET + ", P." + Personel.COLUMN_NAME_SIRKET + ") = P." + Personel.COLUMN_NAME_SIRKET);
+						sb.append(" and coalesce( V." + Vardiya.COLUMN_NAME_DEPARTMAN + ", S." + Sirket.COLUMN_NAME_DEPARTMAN + ") = S." + Sirket.COLUMN_NAME_DEPARTMAN);
+						sb.append(" and coalesce( V." + Vardiya.COLUMN_NAME_SIRKET + ", P." + Personel.COLUMN_NAME_SIRKET + ") = P." + Personel.COLUMN_NAME_SIRKET);
 						sb.append(" and (S." + Sirket.COLUMN_NAME_TESIS_DURUM + " = 0 or coalesce( V." + Vardiya.COLUMN_NAME_TESIS + ",P." + Personel.COLUMN_NAME_TESIS + ") = P." + Personel.COLUMN_NAME_TESIS + " )");
 						sb.append(" where P." + Personel.COLUMN_NAME_ID + " :d ");
 						fields.put("d", suaPerIdList);
@@ -12535,7 +12535,7 @@ public class OrtakIslemler implements Serializable {
 		if (izinGirebilir && (user.isAdmin() || user.isIK())) {
 			HashMap hashMap = new HashMap();
 			StringBuilder sb = new StringBuilder();
-			sb.append("select I.*  from " + IzinTipi.TABLE_NAME + "  I " + PdksEntityController.getSelectLOCK());
+			sb.append("select I.* from " + IzinTipi.TABLE_NAME + "  I " + PdksEntityController.getSelectLOCK());
 			sb.append(" inner join " + Tanim.TABLE_NAME + "  T " + PdksEntityController.getJoinLOCK() + " on T." + Tanim.COLUMN_NAME_ID + " = I." + IzinTipi.COLUMN_NAME_IZIN_TIPI);
 			sb.append(" and T." + Tanim.COLUMN_NAME_KODU + " like :k");
 			sb.append(" where I." + IzinTipi.COLUMN_NAME_GIRIS_TIPI + " <> :g and I." + IzinTipi.COLUMN_NAME_DURUM + " = 1");
@@ -17037,7 +17037,7 @@ public class OrtakIslemler implements Serializable {
 		sb.append("select B." + KatSayi.COLUMN_NAME_TIPI + ", " + PdksEntityController.getSqlSistemTarihi() + " " + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + ",max(B." + KatSayi.COLUMN_NAME_DEGER + ") DEGER, ");
 		sb.append("B." + KatSayi.COLUMN_NAME_SIRKET + ", B." + KatSayi.COLUMN_NAME_TESIS + ", B." + KatSayi.COLUMN_NAME_VARDIYA + " from " + KatSayi.TABLE_NAME + " B " + PdksEntityController.getSelectLOCK() + " ");
 		sb.append(" where (:bugun between B." + KatSayi.COLUMN_NAME_BAS_TARIH + " and B." + KatSayi.COLUMN_NAME_BIT_TARIH + " )");
-		sb.append("  and B." + KatSayi.COLUMN_NAME_DURUM + " = 1 ");
+		sb.append(" and B." + KatSayi.COLUMN_NAME_DURUM + " = 1 ");
 		sb.append(" group by B." + KatSayi.COLUMN_NAME_TIPI + ", B." + KatSayi.COLUMN_NAME_SIRKET + ", B." + KatSayi.COLUMN_NAME_TESIS + ", B." + KatSayi.COLUMN_NAME_VARDIYA);
 		map.put("bugun", bugun);
 		if (session != null)
@@ -20326,7 +20326,7 @@ public class OrtakIslemler implements Serializable {
 
 				// String value = PdksEntityController.SELECT_KARAKTER +
 				// ".izinTipi in ( " + sb.toString() + " )";
-				qsb.append(" and S." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " IN ( " + sb.toString() + " )");
+				qsb.append(" and S." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " in ( " + sb.toString() + " )");
 				// parametreMap.put(PdksEntityController.MAP_KEY_SQLADD, value);
 				sb = null;
 
@@ -20742,7 +20742,7 @@ public class OrtakIslemler implements Serializable {
 
 					// String value = PdksEntityController.SELECT_KARAKTER +
 					// ".izinTipi in ( " + sb.toString() + " )";
-					qsb.append(" and S." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " IN ( " + sb.toString() + " )");
+					qsb.append(" and S." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " in ( " + sb.toString() + " )");
 					// parametreMap.put(PdksEntityController.MAP_KEY_SQLADD,
 					// value);
 					sb = null;

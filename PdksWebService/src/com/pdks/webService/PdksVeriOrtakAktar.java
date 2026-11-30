@@ -225,7 +225,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 			sb.append(" inner join " + Personel.TABLE_NAME + " P " + PdksVeriOrtakAktar.getJoinLOCK() + " on P." + Personel.COLUMN_NAME_ID + " = V." + VardiyaGun.COLUMN_NAME_PERSONEL);
 			sb.append(" and V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " >= P." + Personel.getIseGirisTarihiColumn());
 			sb.append(" and V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " <= P." + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI);
-			sb.append(" where  V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " >= :t1 and V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " <= :t2 ");
+			sb.append(" where V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " >= :t1 and V." + VardiyaGun.COLUMN_NAME_VARDIYA_TARIHI + " <= :t2 ");
 			if (perIdList.size() == 1) {
 				sb.append(" and V." + VardiyaGun.COLUMN_NAME_PERSONEL + " = :p ");
 				fields.put("p", perIdList.get(0));
@@ -776,7 +776,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 					if (sirketAdi.equalsIgnoreCase(sistem.getSirketAdi()) == false) {
 						sb = new StringBuffer();
 						sb.append("select * from " + Parameter.TABLE_NAME + " " + PdksVeriOrtakAktar.getSelectLOCK());
-						sb.append(" where  " + Parameter.COLUMN_NAME_ADI + " = :d ");
+						sb.append(" where " + Parameter.COLUMN_NAME_ADI + " = :d ");
 						fields.put("d", key);
 						List<Parameter> parameterList = dAO.getNativeSQLList(fields, sb, Parameter.class);
 						if (parameterList.isEmpty() == false) {

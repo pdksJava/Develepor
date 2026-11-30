@@ -44,7 +44,7 @@ public final class LogRefresh extends QuartzJobBean {
  			fields.put("d", PdksUtil.tariheAyEkleCikar(new Date(), -2));
 			StringBuffer sb = new StringBuffer();
 			sb.append("select V.* from " + ServiceData.TABLE_NAME + " V " + PdksVeriOrtakAktar.getSelectLOCK());
-			sb.append(" where  V." + ServiceData.COLUMN_NAME_OLUSTURMA_TARIHI + " < :d  ");
+			sb.append(" where V." + ServiceData.COLUMN_NAME_OLUSTURMA_TARIHI + " < :d  ");
 			List dataList = pdksDAO.getNativeSQLList(fields, sb, ServiceData.class);
 			if (dataList != null && !dataList.isEmpty())
 				pdksDAO.deleteObjectList(dataList);

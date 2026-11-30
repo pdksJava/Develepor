@@ -292,7 +292,7 @@ public class IseGelmemeUyari implements Serializable {
 			StringBuilder sb = new StringBuilder();
 			sb.append("select P.* from " + Personel.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK());
 			sb.append(" inner join " + Sirket.TABLE_NAME + " S " + PdksEntityController.getJoinLOCK() + " on S." + Sirket.COLUMN_NAME_ID + " = P." + Personel.COLUMN_NAME_SIRKET);
-			sb.append(" and S." + Sirket.COLUMN_NAME_PDKS + " = 1  and S." + Sirket.COLUMN_NAME_DURUM + " = 1");
+			sb.append(" and S." + Sirket.COLUMN_NAME_PDKS + " = 1 and S." + Sirket.COLUMN_NAME_DURUM + " = 1");
 			if (islemYapan != null && !islemYapan.isAdmin())
 				sb.append(" and S." + Sirket.COLUMN_NAME_DEPARTMAN + " = " + islemYapan.getDepartman().getId());
 			sb.append(" where P." + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + " <= :t1 " + " and P." + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI + " >= :t2 ");
