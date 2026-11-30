@@ -175,7 +175,7 @@ public class AnaVeriGuncelleme implements Serializable {
 		StringBuilder sb = new StringBuilder();
 		boolean spDurum = ortakIslemler.isExisStoreProcedure(PersonelIzinDetay.SP_NAME, session);
 		HashMap fields = new HashMap();
-		sb.append(" select distinct  IT." + IzinTipi.COLUMN_NAME_GIRIS_TIPI + ", IT." + IzinTipi.COLUMN_NAME_ID + " from " + IzinTipi.TABLE_NAME + " IT " + PdksEntityController.getSelectLOCK() + " ");
+		sb.append(" select distinct IT." + IzinTipi.COLUMN_NAME_GIRIS_TIPI + ", IT." + IzinTipi.COLUMN_NAME_ID + " from " + IzinTipi.TABLE_NAME + " IT " + PdksEntityController.getSelectLOCK() + " ");
 		sb.append(" inner join " + Departman.TABLE_NAME + " D " + PdksEntityController.getJoinLOCK() + " on D." + Departman.COLUMN_NAME_ID + " = IT." + IzinTipi.COLUMN_NAME_DEPARTMAN);
 		String parameterName = ortakIslemler.getParametreHakEdisIzinERPTableView();
 		if (spDurum == false && !ortakIslemler.getParameterKeyHasStringValue(parameterName))
@@ -186,15 +186,15 @@ public class AnaVeriGuncelleme implements Serializable {
 		if (session != null)
 			fields.put(PdksEntityController.MAP_KEY_SESSION, session);
 		List<Object[]> list = pdksEntityController.getObjectBySQLList(sb, fields, null);
-		if (list != null && !list.isEmpty()) {
+		Object[] objects = list != null && list.isEmpty() == false ? list.get(0) : null;
+		if (objects != null) {
 			izinBakiyeGuncellemeCalistir(session, true, manuel);
-			Object[] objects = list.get(0);
-			if (objects[0] != null && spDurum) {
+			if (objects[0] != null && objects[1] != null && spDurum) {
 				String girisTipi = (String) objects[0];
 				if (girisTipi.equals(IzinTipi.GIRIS_TIPI_YOK)) {
 					fields.clear();
 					sb = new StringBuilder();
-					sb.append(" select distinct  P." + PersonelIzin.COLUMN_NAME_ID + " from " + PersonelIzin.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
+					sb.append(" select distinct P." + PersonelIzin.COLUMN_NAME_ID + " from " + PersonelIzin.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
 					sb.append(" left join " + PersonelIzinDetay.TABLE_NAME + " D " + PdksEntityController.getJoinLOCK() + " on D." + PersonelIzinDetay.COLUMN_NAME_IZIN + " = P." + PersonelIzin.COLUMN_NAME_ID);
 					sb.append(" where P." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " =  " + objects[1] + " and P." + PersonelIzin.COLUMN_NAME_IZIN_DURUMU + " =  " + PersonelIzin.IZIN_DURUMU_ONAYLANDI + " and D." + PersonelIzinDetay.COLUMN_NAME_ID + " is null");
 					if (session != null)
@@ -202,14 +202,11 @@ public class AnaVeriGuncelleme implements Serializable {
 					List<BigDecimal> izinList = pdksEntityController.getObjectBySQLList(sb, fields, null);
 					if (!izinList.isEmpty()) {
 						LinkedHashMap veriMap = new LinkedHashMap();
-
 						for (BigDecimal bigDecimal : izinList) {
 							veriMap.put("id", bigDecimal.longValue());
-
 							pdksEntityController.execSP(session, veriMap, PersonelIzinDetay.SP_NAME);
 						}
 						pdksEntityController.sessionFlush(session);
-
 					}
 					izinList = null;
 				}
@@ -250,7 +247,7 @@ public class AnaVeriGuncelleme implements Serializable {
 		HashMap parametreMap = new HashMap();
 		StringBuilder sb = new StringBuilder();
 		try {
-			sb.append(" select distinct  I.* from " + Personel.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
+			sb.append(" select distinct I.* from " + Personel.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
 			sb.append(" inner join " + PersonelIzin.TABLE_NAME + " I " + PdksEntityController.getJoinLOCK() + " on I." + PersonelIzin.COLUMN_NAME_PERSONEL + " = P." + Personel.COLUMN_NAME_ID);
 			sb.append(" and I." + PersonelIzin.COLUMN_NAME_IZIN_DURUMU + " not in (8,9) and I." + PersonelIzin.COLUMN_NAME_BITIS_ZAMANI + " >= P." + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI);
 			sb.append(" inner join " + IzinTipi.TABLE_NAME + "  T " + PdksEntityController.getJoinLOCK() + " on T." + IzinTipi.COLUMN_NAME_ID + " = I." + PersonelIzin.COLUMN_NAME_IZIN_TIPI + " and T." + IzinTipi.COLUMN_NAME_BAKIYE_IZIN_TIPI + " is not null");
