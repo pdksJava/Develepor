@@ -3264,7 +3264,7 @@ public class OrtakIslemler implements Serializable {
 				ilkDonem = sistemBaslangicYili + ilkDonem;
 		}
 		if (PdksUtil.hasStringValue(ilkDonem))
-			sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + "  >= " + ilkDonem);
+			sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " >= " + ilkDonem);
 		fields.put("y", yil);
 		sb.append(" order by D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU);
 		if (session != null)
@@ -5108,7 +5108,7 @@ public class OrtakIslemler implements Serializable {
 				sb.append(" and KS." + KapiSirket.COLUMN_NAME_BAS_TARIH + " <= :b2 ");
 				map.put("b2", tariheGunEkleCikar(cal, bitTarih, 1));
 			}
-			sb.append(" where P." + PersonelKGS.COLUMN_NAME_SICIL_NO + "  <> ''");
+			sb.append(" where P." + PersonelKGS.COLUMN_NAME_SICIL_NO + " <> ''");
 			if (personelIdInputList != null) {
 				fieldName = "p";
 				sb.append(" and P." + PersonelKGS.COLUMN_NAME_ID + " :" + fieldName);
@@ -10282,9 +10282,9 @@ public class OrtakIslemler implements Serializable {
 		sb.append(" and P." + Personel.COLUMN_NAME_PDKS_SICIL_NO + " :s and P." + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI + " >= :t1 ");
 		// parametreMap.put(PdksEntityController.MAP_KEY_SELECT, "personel");
 		if (!Personel.getGrubaGirisTarihiAlanAdi().equalsIgnoreCase(Personel.COLUMN_NAME_GRUBA_GIRIS_TARIHI))
-			sb.append(" and P." + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + "  <= :t2 ");
+			sb.append(" and P." + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + " <= :t2 ");
 		else
-			sb.append(" and P." + Personel.COLUMN_NAME_GRUBA_GIRIS_TARIHI + "  <= :t2 ");
+			sb.append(" and P." + Personel.COLUMN_NAME_GRUBA_GIRIS_TARIHI + " <= :t2 ");
 		String fieldName = "s";
 		parametreMap.put(fieldName, value);
 		parametreMap.put("t1", denklestirmeDonemi.getBaslangicTarih());
@@ -16312,7 +16312,7 @@ public class OrtakIslemler implements Serializable {
 			sb = new StringBuilder();
 			sb.append("select distinct P.* from " + PersonelDonemselDurum.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
 			sb.append(" where P." + PersonelDonemselDurum.COLUMN_NAME_PERSONEL + " :p ");
-			sb.append(" and P." + PersonelDonemselDurum.COLUMN_NAME_BASLANGIC_ZAMANI + "  <= :e ");
+			sb.append(" and P." + PersonelDonemselDurum.COLUMN_NAME_BASLANGIC_ZAMANI + " <= :e ");
 			sb.append(" and P." + PersonelDonemselDurum.COLUMN_NAME_BITIS_ZAMANI + " >= :d ");
 			sb.append(" and P." + PersonelDonemselDurum.COLUMN_NAME_DURUM + " = 1 ");
 			map.put("p", perIdList);

@@ -565,7 +565,7 @@ public class PdksUtil implements Serializable {
 				xml = xstream.toXML(object);
 				if (xml != null) {
 					xml = replaceAll(xml, "\n", "");
-					xml = replaceAll(xml, ">  <", "><");
+					xml = replaceAll(xml, "> <", "><");
 					xml = replaceAll(xml, " <", "<");
 					xml = formatXML(xml);
 				}

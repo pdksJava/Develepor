@@ -600,7 +600,7 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 			personelSQLBagla(null, sb, fields);
 			ortakIslemler.addIKSirketTesisKriterleri(fields, sb);
 			donemSQLKontrol(sb);
-			sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + "  <= " + sonDonem);
+			sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " <= " + sonDonem);
 			sb.append(" order by S." + Sirket.COLUMN_NAME_ID);
 			if (session != null)
 				fields.put(PdksEntityController.MAP_KEY_SESSION, session);
@@ -670,8 +670,8 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 		StringBuilder sb = new StringBuilder();
 		sb.append("select distinct D.* from " + DenklestirmeAy.TABLE_NAME + " D " + PdksEntityController.getSelectLOCK() + " ");
 		sb.append(" where D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " >= :y1");
-		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + "  <= :y2");
-		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + "  <= :s");
+		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " <= :y2");
+		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " <= :s");
 		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_AY + " > 0");
 		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DURUM + " = 0");
 		sb.append(" order by D." + DenklestirmeAy.COLUMN_NAME_AY);
@@ -1928,7 +1928,7 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 		} else {
 			int donem1 = basYil * 100 + (basAy != null ? basAy : 1);
 			int donem2 = bitYil * 100 + (bitAy != null ? bitAy : 12);
-			sb.append(" where D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " > = " + donem1 + " and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + "  < = " + donem2);
+			sb.append(" where D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " > = " + donem1 + " and D." + DenklestirmeAy.COLUMN_NAME_DONEM_KODU + " < = " + donem2);
 		}
 
 		sb.append(" and D." + DenklestirmeAy.COLUMN_NAME_DURUM + " = 0");

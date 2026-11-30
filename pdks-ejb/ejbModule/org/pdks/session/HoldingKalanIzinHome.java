@@ -289,7 +289,7 @@ public class HoldingKalanIzinHome extends EntityHome<HoldingIzin> implements Ser
 				sb = new StringBuilder();
 				sb.append("select P.* from " + Personel.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
 				sb.append(" where P." + Personel.COLUMN_NAME_ID + " :" + fieldName);
-				sb.append(" and P." + Personel.COLUMN_NAME_IZIN_KARTI_VAR + " = 1 and P." + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + "  <= :ia2");
+				sb.append(" and P." + Personel.COLUMN_NAME_IZIN_KARTI_VAR + " = 1 and P." + Personel.COLUMN_NAME_ISE_BASLAMA_TARIHI + " <= :ia2");
 				fields.put("ia1", istenAyrilmaTarih);
 				if (hakedisTarihi != null) {
 					sb.append(" and P." + Personel.COLUMN_NAME_SSK_CIKIS_TARIHI + " >= :ia1");

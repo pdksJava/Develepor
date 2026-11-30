@@ -9693,7 +9693,7 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 			VardiyaSablonu vardiyaSablonu = personel.getSablon();
 			sb.append(" where V." + Vardiya.COLUMN_NAME_GENEL + " = 1 and V." + Vardiya.COLUMN_NAME_GEBELIK + " = 0 and V." + Vardiya.COLUMN_NAME_SUT_IZNI + " = 0   ");
 			sb.append(" and V." + Vardiya.COLUMN_NAME_GEBELIK + " = 0 and V." + Vardiya.COLUMN_NAME_ICAP + " = 0 and V." + Vardiya.COLUMN_NAME_SUA + " = 0 ");
-			sb.append(" and V." + Vardiya.COLUMN_NAME_VARDIYA_TIPI + "  <> 'I'  ");
+			sb.append(" and V." + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " <> 'I'  ");
 			if (gebeMi) {
 				sb.append(" union ");
 				sb.append(" select 0 as OZEL_MODEL, V.ID " + CalismaModeliVardiya.COLUMN_NAME_VARDIYA + " from " + Vardiya.TABLE_NAME + " V " + PdksEntityController.getSelectLOCK());
@@ -9724,7 +9724,7 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 			if (calismaOlmayanVardiyalar) {
 				sb.append(" union ");
 				sb.append(" select 0 as OZEL_MODEL, V.ID " + CalismaModeliVardiya.COLUMN_NAME_VARDIYA + " from " + Vardiya.TABLE_NAME + " V " + PdksEntityController.getSelectLOCK());
-				sb.append(" where " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + "  <> '' and " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " <> 'I' and V." + Vardiya.COLUMN_NAME_ICAP + " = 0 ");
+				sb.append(" where " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " <> '' and " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " <> 'I' and V." + Vardiya.COLUMN_NAME_ICAP + " = 0 ");
 			}
 			if (manuelVardiyaIzinGir) {
 				sb.append(" union ");
@@ -9845,10 +9845,10 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 				sb.append(" and V." + Vardiya.COLUMN_NAME_DURUM + " = 1   ");
 				sb.append(" ), ");
 				sb.append(" SIRA_VARDIYA as (");
-				sb.append(" select case when " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + "  <> '' then 1  ");
+				sb.append(" select case when " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " <> '' then 1  ");
 				sb.append(" when " + Vardiya.COLUMN_NAME_GENEL + " = 1 then 99 ");
 				sb.append(" when " + Vardiya.COLUMN_NAME_GEBELIK + " = 1 then 12 when " + Vardiya.COLUMN_NAME_SUA + " = 1 then 13 when " + Vardiya.COLUMN_NAME_ICAP + " = 1 then 14  ELSE 19 end * 10000 + ");
-				sb.append(" case when " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + "  <> '' then " + Vardiya.COLUMN_NAME_ID + " ELSE 0 end ONCELIK_SIRA,   " + Vardiya.COLUMN_NAME_ID + " from VERI ");
+				sb.append(" case when " + Vardiya.COLUMN_NAME_VARDIYA_TIPI + " <> '' then " + Vardiya.COLUMN_NAME_ID + " ELSE 0 end ONCELIK_SIRA,   " + Vardiya.COLUMN_NAME_ID + " from VERI ");
 				sb.append(" ) ");
 				sb.append(" select V.* from VERI V ");
 				sb.append(" inner join SIRA_VARDIYA S on S." + Vardiya.COLUMN_NAME_ID + " = V." + Vardiya.COLUMN_NAME_ID);

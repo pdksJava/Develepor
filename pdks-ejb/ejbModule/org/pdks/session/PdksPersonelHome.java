@@ -1442,7 +1442,7 @@ public class PdksPersonelHome extends EntityHome<Personel> implements Serializab
 			MailObject mailObject = new MailObject();
 			mailObject.setSubject("Şifre Gönderme");
 			String body = "<p>Sayın " + kullanici.getMailPersonel().getAdiSoyadi() + ",</p><p>Kullanıcı şifreniz aşağıda belirtildiği şekilde " + (kullanici.getId() == null ? "tanımlanmıştır" : "değiştirilmiştir.") + " İlk kullanımda değiştirmenizi öneririz.</p>";
-			body += "<p>Kullanıcı Adı : " + kullanici.getUsername() + " --->   Şifre  : " + encodePassword + "</p>";
+			body += "<p>Kullanıcı Adı : " + kullanici.getUsername() + " --->  Şifre  : " + encodePassword + "</p>";
 			body += "<p>Saygılarımla,</p>";
 			Map<String, String> map = FacesContext.getCurrentInstance().getExternalContext().getRequestHeaderMap();
 			String donusAdres = map.containsKey("host") ? map.get("host") : "";
@@ -3268,7 +3268,7 @@ public class PdksPersonelHome extends EntityHome<Personel> implements Serializab
 						sb = new StringBuilder();
 						sb.append("select P." + PersonelKGS.COLUMN_NAME_ID + ", K." + PersonelKGS.COLUMN_NAME_ID + " as REF from " + PersonelKGS.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
 						sb.append(" inner join " + PersonelKGS.TABLE_NAME + " K " + PdksEntityController.getJoinLOCK() + " on " + birdenFazlaKGSSirketSQL);
-						sb.append(" where P." + PersonelKGS.COLUMN_NAME_ID + " :" + fieldName + " and P." + PersonelKGS.COLUMN_NAME_SICIL_NO + "  <> ''");
+						sb.append(" where P." + PersonelKGS.COLUMN_NAME_ID + " :" + fieldName + " and P." + PersonelKGS.COLUMN_NAME_SICIL_NO + " <> ''");
 						fields.put(fieldName, pList);
 						if (session != null)
 							fields.put(PdksEntityController.MAP_KEY_SESSION, session);

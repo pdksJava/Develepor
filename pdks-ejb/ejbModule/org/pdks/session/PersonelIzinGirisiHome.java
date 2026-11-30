@@ -1565,8 +1565,8 @@ public class PersonelIzinGirisiHome extends EntityHome<PersonelIzin> implements 
 		vekaletMap.put(PdksEntityController.MAP_KEY_MAP, "getId");
 		vekaletMap.put(PdksEntityController.MAP_KEY_SELECT, "vekaletVeren");
 		vekaletMap.put("yeniYonetici =", user);
-		vekaletMap.put("basTarih  <= ", bugun);
-		vekaletMap.put("bitTarih  >= ", bugun);
+		vekaletMap.put("basTarih <= ", bugun);
+		vekaletMap.put("bitTarih >= ", bugun);
 		vekaletMap.put("durum =", Boolean.TRUE);
 		if (session != null)
 			vekaletMap.put(PdksEntityController.MAP_KEY_SESSION, session);
@@ -1628,8 +1628,8 @@ public class PersonelIzinGirisiHome extends EntityHome<PersonelIzin> implements 
 		vekaletMap.clear();
 		vekaletMap.put(PdksEntityController.MAP_KEY_SELECT, "bagliYonetici.pdksPersonel");
 		vekaletMap.put("yeniYonetici =", user);
-		vekaletMap.put("basTarih  <= ", PdksUtil.buGun());
-		vekaletMap.put("bitTarih  >= ", PdksUtil.buGun());
+		vekaletMap.put("basTarih <= ", PdksUtil.buGun());
+		vekaletMap.put("bitTarih >= ", PdksUtil.buGun());
 		vekaletMap.put("durum =", Boolean.TRUE);
 		if (session != null)
 			vekaletMap.put(PdksEntityController.MAP_KEY_SESSION, session);
@@ -5141,7 +5141,7 @@ public class PersonelIzinGirisiHome extends EntityHome<PersonelIzin> implements 
 	 */
 	private IzinTipi getBakiyeIzinTipi(Departman departman, String tipiTipiKodu) {
 		HashMap map = new HashMap();
-		map.put("bakiyeIzinTipi  <> ", null);
+		map.put("bakiyeIzinTipi <> ", null);
 		map.put("bakiyeIzinTipi.izinTipiTanim.kodu=", tipiTipiKodu);
 		map.put("bakiyeIzinTipi.departman.id=", departman.getId());
 		if (session != null)
