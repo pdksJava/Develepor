@@ -1460,7 +1460,7 @@ public class FazlaMesaiDonemselPuantajRaporHome extends EntityHome<DepartmanDenk
 		sb.append(" select K.* from " + Personel.TABLE_NAME + " K " + PdksEntityController.getSelectLOCK());
 		sb.append(" where K." + Personel.COLUMN_NAME_ID + " = " + seciliPersonel.getId());
 		sb.append(" ), ");
-		sb.append(" DATA as (  ");
+		sb.append(" DATA as ( ");
 		sb.append(" select K." + Personel.COLUMN_NAME_ID + " from PER_DATA K " + PdksEntityController.getSelectLOCK());
 		String kimlikNo = null;
 		if (eskiKayitGoster && eskiKayitGetir) {

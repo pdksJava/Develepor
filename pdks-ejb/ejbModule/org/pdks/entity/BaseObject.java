@@ -47,7 +47,7 @@ public abstract class BaseObject extends BasePDKSObject implements Serializable,
 	}
 
 	public void setDurum(Boolean value) {
-		if (guncellendi != null && !guncellendi)  
+		if (guncellendi != null && !guncellendi) 
 			this.setGuncellendi(PdksUtil.isBooleanDegisti(value, durum));
   		this.durum = value;
 	}

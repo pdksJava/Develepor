@@ -1804,9 +1804,9 @@ public class PdksPersonelHome extends EntityHome<Personel> implements Serializab
 		fields.put("fm2", Vardiya.TIPI_FMI);
 		if (personel != null) {
 			if (sirket != null || personel.getTesis() != null) {
-				sb.append(" and coalesce(P." + Vardiya.COLUMN_NAME_DEPARTMAN + " , " + departmanId + " )  = " + departmanId);
-				sb.append(" and coalesce(P." + Vardiya.COLUMN_NAME_SIRKET + " , " + sirketId + " )  = " + sirketId);
-				sb.append(" and coalesce(P." + Vardiya.COLUMN_NAME_TESIS + " , " + tesisId + " )  = " + tesisId);
+				sb.append(" and coalesce(P." + Vardiya.COLUMN_NAME_DEPARTMAN + " , " + departmanId + " ) = " + departmanId);
+				sb.append(" and coalesce(P." + Vardiya.COLUMN_NAME_SIRKET + " , " + sirketId + " ) = " + sirketId);
+				sb.append(" and coalesce(P." + Vardiya.COLUMN_NAME_TESIS + " , " + tesisId + " ) = " + tesisId);
 			}
 		}
 		if (session != null)

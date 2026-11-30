@@ -229,7 +229,7 @@ public class DinamikRaporTanimlamaHome extends EntityHome<PdksDinamikRapor> impl
 			StringBuilder sb = new StringBuilder();
 			sb.append("select * from " + PdksDinamikRaporAlan.TABLE_NAME + " " + PdksEntityController.getSelectLOCK());
 			sb.append(" where " + PdksDinamikRaporAlan.COLUMN_NAME_DINAMIK_RAPOR + " = :a and " + PdksDinamikRaporAlan.COLUMN_NAME_DURUM + " = 1");
-			sb.append(" and " + PdksDinamikRaporAlan.COLUMN_NAME_ID + " not in  (");
+			sb.append(" and " + PdksDinamikRaporAlan.COLUMN_NAME_ID + " not in (");
 			sb.append("select " + PdksDinamikRaporParametre.COLUMN_NAME_DINAMIK_BAGLI_ALAN + " from " + PdksDinamikRaporParametre.TABLE_NAME + " " + PdksEntityController.getSelectLOCK());
 			sb.append(" where " + PdksDinamikRaporParametre.COLUMN_NAME_DINAMIK_RAPOR + " = :p and " + PdksDinamikRaporParametre.COLUMN_NAME_DINAMIK_BAGLI_ALAN + " is not null)");
 			sb.append(" and " + PdksDinamikRaporAlan.COLUMN_NAME_ALAN_TIPI + " = " + ENumRaporAlanTipi.KARAKTER.value());

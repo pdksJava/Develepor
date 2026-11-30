@@ -509,7 +509,7 @@ public class TumHareketlerHome extends EntityHome<HareketKGS> implements Seriali
 			sb.append(" and V." + HareketKGS.COLUMN_NAME_ZAMAN + " <:vardiyaBit");
 
 			if (kapiMap != null && !kapiMap.isEmpty()) {
-				sb.append(" and V." + HareketKGS.COLUMN_NAME_KAPI + (kapiMap.size() > 1 ? " in  ( " : "="));
+				sb.append(" and V." + HareketKGS.COLUMN_NAME_KAPI + (kapiMap.size() > 1 ? " in ( " : "="));
 				for (Iterator iterator = kapiMap.keySet().iterator(); iterator.hasNext();) {
 					Long kapiId = (Long) iterator.next();
 					sb.append(kapiId + (iterator.hasNext() ? "," : ""));
