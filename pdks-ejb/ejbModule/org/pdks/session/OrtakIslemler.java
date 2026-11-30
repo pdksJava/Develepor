@@ -25853,8 +25853,10 @@ public class OrtakIslemler implements Serializable {
 			for (HareketKGS hareketKGS : perHareketList) {
 				if (!kapiDegistirKontrol)
 					kapiDegistirKontrol = hareketKGS.getKapiKGS().isKapiDegistirir();
-				if (kapiDegistirKontrol)
+				if (kapiDegistirKontrol) {
+
 					break;
+				}
 
 			}
 		}
@@ -25914,6 +25916,8 @@ public class OrtakIslemler implements Serializable {
 			DenklestirmeAy denklestirmeAy = personelDenklestirmeTasiyici.getDenklestirmeAy();
 			CalismaModeliAy calismaModeliAy = personelDenklestirmeTasiyici.getCalismaModeliAy();
 			boolean denklestirmeAyDurum = denklestirmeAy.isDurum(loginUser);
+			if (kapiDegistirKontrol)
+				kapiDegistirKontrol = denklestirmeAyDurum && isExisStoreProcedure("SP_UPDATE_KGS_HAREKET", session);
 			boolean otomatikFazlaCalismaOnaylansin = denklestirmeAyDurum && calismaModeliAy != null && calismaModeliAy.isOtomatikFazlaCalismaOnaylansinmi();
 			if (tatilGunleriMap != null && tatilGunleriMap.isEmpty() == false) {
 				for (VardiyaGun vg : vardiyaGunList) {
@@ -26040,9 +26044,10 @@ public class OrtakIslemler implements Serializable {
 						if (bagliKapiVar && denklestirmeAyDurum && vardiyaGun.isAyinGunu()) {
 							int adet = hareketList.size();
 							boolean hareketHatali = false;
+
 							if (adet > 0 && adet % 2 == 0) {
 								boolean giris = false;
-
+								LinkedHashMap<String, Object> fields = new LinkedHashMap<String, Object>();
 								for (Iterator iterator2 = hareketList.iterator(); iterator2.hasNext();) {
 									HareketKGS hareketKGS = (HareketKGS) iterator2.next();
 									giris = !giris;
@@ -26057,7 +26062,16 @@ public class OrtakIslemler implements Serializable {
 											else
 												girisDurum = kapi.isCikisKapi() == false;
 										}
-										if (girisDurum && hareketKGS.getId() != null) {
+										if (girisDurum && hareketKGS.getId() != null && hareketKGS.getId().startsWith(HareketKGS.GIRIS_ISLEM_YAPAN_SIRKET_KGS)) {
+											try {
+												fields.clear();
+												fields.put("terminal", bagliKapiKGS.getKgsId());
+												fields.put("id", Long.parseLong(hareketKGS.getId().substring(1)));
+												pdksEntityController.execSPList(session, fields, "SP_UPDATE_KGS_HAREKET", null);
+												if (authenticatedUser != null && authenticatedUser.isAdmin())
+													logger.info(vardiyaGun.getVardiyaKeyStr() + " : " + hareketKGS.getId() + " --> " + bagliKapiKGS.getKgsId());
+											} catch (Exception e) {
+											}
 											hareketHatali = true;
 											hareketKGS.setKapiKGS(bagliKapiKGS);
 											if (hareketKGS.getId().startsWith(HareketKGS.GIRIS_ISLEM_YAPAN_SIRKET_KGS))
