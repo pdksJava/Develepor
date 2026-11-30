@@ -52,6 +52,7 @@ public class HareketKGS implements Serializable, Cloneable {
 	public static final int DURUM_PASIF = 0;
 	public static final String GIRIS_ISLEM_YAPAN_SIRKET_KGS = "K";
 	public static final String GIRIS_ISLEM_YAPAN_SIRKET_PDKS = "A";
+	public static final String SP_UPDATE_KGS_HAREKET_NAME = "SP_UPDATE_KGS_HAREKET";
 
 	private String id;
 	private String sirket;
