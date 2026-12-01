@@ -1728,8 +1728,12 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								gebemi = vardiyaGun.getVardiya().isGebelikMi();
 							if (calisiyor) {
 								Double sure = vardiyaGun.getCalismaNetSuresi();
-								if (gunMaxCalismaOdenir)
-									ucretiOdenenMesaiSure += sure != null && sure.doubleValue() > maxCalismaSure ? sure.doubleValue() - maxCalismaSure : 0.0d;
+								if (gunMaxCalismaOdenir) {
+									double odecekSure = sure != null && sure.doubleValue() > maxCalismaSure ? sure.doubleValue() - maxCalismaSure : 0.0d;
+ 									if (odecekSure > 0.0d)
+										ucretiOdenenMesaiSure += odecekSure;
+
+								}
 								if (vardiyaGun.getHaftaCalismaSuresi() > 0) {
 									if (!haftaTatilVar)
 										haftaTatilVar = Boolean.TRUE;

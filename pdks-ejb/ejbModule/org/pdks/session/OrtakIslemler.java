@@ -5603,14 +5603,14 @@ public class OrtakIslemler implements Serializable {
 	 * @return
 	 */
 	public Parameter getParameterAktif(Session session, String value) {
-		HashMap fields = new HashMap();
-		StringBuilder sb = new StringBuilder();
-		sb.append("select * from " + Parameter.TABLE_NAME + " " + PdksEntityController.getSelectLOCK());
-		sb.append(" where " + Parameter.COLUMN_NAME_ADI + " = :a and " + Parameter.COLUMN_NAME_DURUM + " = 1");
-		fields.put("a", value);
-		if (session != null)
-			fields.put(PdksEntityController.MAP_KEY_SESSION, session);
-		List<Parameter> parameters = pdksEntityController.getObjectBySQLList(sb, fields, Parameter.class);
+		// HashMap fields = new HashMap();
+		// StringBuilder sb = new StringBuilder();
+		// sb.append("select * from " + Parameter.TABLE_NAME + " " + PdksEntityController.getSelectLOCK());
+		// sb.append(" where " + Parameter.COLUMN_NAME_ADI + " = :a and " + Parameter.COLUMN_NAME_DURUM + " = 1");
+		// fields.put("a", value);
+		// if (session != null)
+		// fields.put(PdksEntityController.MAP_KEY_SESSION, session);
+		List<Parameter> parameters = pdksEntityController.getSQLParamByAktifFieldList(Parameter.TABLE_NAME, Parameter.COLUMN_NAME_ADI, value, Parameter.class, session);
 		Parameter parameter = parameters != null && parameters.isEmpty() == false ? parameters.get(0) : null;
 		if (parameter != null) {
 			if (PdksUtil.isSistemDestekVar() == false && parameter.isHelpDeskMi())
@@ -21611,7 +21611,20 @@ public class OrtakIslemler implements Serializable {
 									}
 
 									double toplamCalismaSure = normalSure + pdksVardiyaGun.getResmiTatilSure();
+									if (suaVar) {
+										if (radyolojiFazlaMesaiMaxSure == null) {
+											radyolojiFazlaMesaiMaxSure = denklestirmeAy.getRadyolojiFazlaMesaiMaxSure();
+											if (radyolojiFazlaMesaiMaxSure == null)
+												radyolojiFazlaMesaiMaxSure = fazlaMesaiMaxSure;
+										}
+										if (radyolojiKatsayi == null)
+											fazlaMesaiMaxSure = radyolojiFazlaMesaiMaxSure;
+										else
+											fazlaMesaiMaxSure = radyolojiKatsayi;
+									}
 									double gunMesaiMaxSure = pdksVardiyaGun.isAksamVardiyaMaxCalismaVar() == false || fazlaMesaiMaxSure < 7.5d ? fazlaMesaiMaxSure : 7.5d;
+//									if (key.endsWith("1125"))
+//										logger.debug(toplamCalismaSure + " " + gunMesaiMaxSure + " " + maxSureDurum);
 									if (pdksVardiyaGun.isFcsDahil() && toplamCalismaSure > gunMesaiMaxSure && maxSureDurum) {
 										double fark = 0;
 										if (pdksVardiyaGun.getResmiTatilSure() > 0) {
