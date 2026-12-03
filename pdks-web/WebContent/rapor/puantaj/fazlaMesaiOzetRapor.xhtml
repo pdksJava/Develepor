@@ -151,9 +151,15 @@
 											</TD>
 										</ui:fragment>
 										<TD nowrap="nowrap"><SPAN style="font-size: 14;"><h:commandLink value="#{messages['ortak.etiket.excelAktar']}"
-													action="#{fazlaMesaiOzetRaporHome.fazlaMesaiExcel}" target="blank">
+													action="#{fazlaMesaiOzetRaporHome.fazlaMesaiExcel(true)}" target="blank">
 													<a4j:support event="oncomplete" status="ajaxStatus" />
-												</h:commandLink></SPAN></TD>
+												</h:commandLink> </SPAN></TD>
+										<ui:fragment rendered="#{ortakIslemler.getParameterKey('fazlaMesaiTopluRaporSaat')=='1'}">
+											<TD nowrap="nowrap"><SPAN style="font-size: 14;"><h:commandLink value="#{messages['ortak.etiket.excelAktar']} Saat Aralığı"
+														action="#{fazlaMesaiOzetRaporHome.fazlaMesaiExcel(false)}" target="blank">
+														<a4j:support event="oncomplete" onclick="#{rich:component('wait')}.show()" oncomplete=" #{rich:component('wait')}.hide()" />
+													</h:commandLink></SPAN>  </TD>
+										</ui:fragment>
 
 
 									</ui:fragment>
@@ -168,6 +174,7 @@
 															action="#{fazlaMesaiOzetRaporHome.aylikVardiyaTabloHareketExcel()}" target="blank">
 															<a4j:support event="oncomplete" status="ajaxStatus" />
 														</h:commandLink></SPAN></TD>
+
 											</ui:fragment>
 											<ui:fragment rendered="#{fazlaMesaiOzetRaporHome.aylikVardiyaTabloHareketPDFDurum()}">
 												<TD valign="top"><h:commandLink action="#{fazlaMesaiOzetRaporHome.puantajKartiPDF()}" value="Personel Puantaj Kartı PDF"
@@ -204,9 +211,15 @@
 						</a4j:outputPanel>
 
 						<ui:fragment rendered="#{not empty fazlaMesaiOzetRaporHome.aylikPuantajList and (fazlaMesaiOzetRaporHome.denklestirmeAyDurum == false)}">
-							<h:commandLink value="#{messages['ortak.etiket.excelAktar']}" action="#{fazlaMesaiOzetRaporHome.fazlaMesaiExcel}" target="blank">
+							<h:commandLink value="#{messages['ortak.etiket.excelAktar']}" action="#{fazlaMesaiOzetRaporHome.fazlaMesaiExcel(true)}" target="blank">
 								<a4j:support event="oncomplete" onclick="#{rich:component('wait')}.show()" oncomplete=" #{rich:component('wait')}.hide()" />
 							</h:commandLink>
+
+							<h:commandLink value="#{messages['ortak.etiket.excelAktar']} Saat Aralığı" action="#{fazlaMesaiOzetRaporHome.fazlaMesaiExcel(false)}"
+								rendered="#{ortakIslemler.getParameterKey('fazlaMesaiTopluRaporSaat')=='1'}" target="blank">
+								<a4j:support event="oncomplete" onclick="#{rich:component('wait')}.show()" oncomplete=" #{rich:component('wait')}.hide()" />
+							</h:commandLink>
+
 						</ui:fragment>
 					</rich:panel>
 				</a4j:outputPanel>

@@ -454,6 +454,14 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							fillSirketList();
 							if (sirket != null)
 								sirketId = sirket.getId();
+							if (tesisIdStr != null) {
+								try {
+									tesisId = Long.parseLong(tesisIdStr);
+								} catch (Exception e) {
+									tesisIdStr = null;
+								}
+
+							}
 							if (tesisId != null)
 								tesisDoldur(false);
 						}
@@ -481,7 +489,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			if (sirketId == null)
 				fillSirketList();
 			if (tesisIdStr != null) {
-				if (!tesisList.isEmpty())
+				if (tesisList != null && !tesisList.isEmpty())
 					setTesisId(Long.parseLong(tesisIdStr));
 				else
 					tesisIdStr = null;
@@ -1730,7 +1738,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								Double sure = vardiyaGun.getCalismaNetSuresi();
 								if (gunMaxCalismaOdenir) {
 									double odecekSure = sure != null && sure.doubleValue() > maxCalismaSure ? sure.doubleValue() - maxCalismaSure : 0.0d;
- 									if (odecekSure > 0.0d)
+									if (odecekSure > 0.0d)
 										ucretiOdenenMesaiSure += odecekSure;
 
 								}
@@ -2297,14 +2305,14 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		return sayfa;
 	}
 
-	public String fazlaMesaiExcel() {
+	public String fazlaMesaiExcel(boolean saatDurum) {
 		try {
 			for (Iterator iter = aylikPuantajList.iterator(); iter.hasNext();) {
 				AylikPuantaj aylikPuantaj = (AylikPuantaj) iter.next();
 				aylikPuantaj.setSecili(Boolean.TRUE);
 			}
 
-			Workbook wb = fazlaMesaiExcelDevam(aylikPuantajList);
+			Workbook wb = fazlaMesaiExcelDevam(aylikPuantajList, saatDurum);
 			if (wb != null) {
 				String gorevYeriAciklama = (sirket != null ? "_" + (sirket.getSirketGrup() == null ? sirket.getAd() : sirket.getSirketGrup().getAciklama()) : "");
 				gorevYeriAciklama += (tesisId != null ? "_" + ortakIslemler.getSelectItemText(tesisId, tesisList) : "") + (seciliEkSaha3Id != null ? "_" + ortakIslemler.getSelectItemText(seciliEkSaha3Id, gorevYeriList) : "");
@@ -2530,9 +2538,10 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 	/**
 	 * @param list
+	 * @param saatDurum
 	 * @return
 	 */
-	private Workbook fazlaMesaiExcelDevam(List<AylikPuantaj> list) {
+	private Workbook fazlaMesaiExcelDevam(List<AylikPuantaj> list, boolean saatDurum) {
 		Workbook wb = new XSSFWorkbook();
 		TreeMap<String, String> sirketMap = new TreeMap<String, String>();
 		sirket = null;
@@ -2955,6 +2964,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		double maxSure = denklestirmeAy.getFazlaMesaiMaxSure() != null ? denklestirmeAy.getFazlaMesaiMaxSure() : 11.0d;
 		Date bugun = PdksUtil.getDate(new Date());
 		TreeMap<String, String> izinGrupMap = ortakIslemler.getIzinGrupMap(session);
+		HashMap<Long, String> vardiyaZamanMap = new HashMap<Long, String>();
 		for (Iterator iter = list.iterator(); iter.hasNext();) {
 			AylikPuantaj aylikPuantaj = (AylikPuantaj) iter.next();
 			Personel personel = aylikPuantaj.getPdksPersonel();
@@ -3119,8 +3129,19 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							}
 
 						}
-						String title = vardiya != null ? vardiyaGun.fazlaMesaiTitle(authenticatedUser) : null;
+						String title = saatDurum && vardiya != null ? vardiyaGun.fazlaMesaiTitle(authenticatedUser) : null;
+						if (saatDurum == false && vardiya != null && vardiyaGun.isIzinli() == false) {
+							if (vardiya.isCalisma()) {
+								if (vardiyaZamanMap.containsKey(vardiya.getId()))
+									aciklama = vardiyaZamanMap.get(vardiya.getId());
+								else {
+									aciklama = authenticatedUser.timeFormatla(vardiya.getBasZaman()) + " - " + authenticatedUser.timeFormatla(vardiya.getBitZaman());
+									vardiyaZamanMap.put(vardiya.getId(), aciklama);
 
+								}
+							} else
+								aciklama = vardiya.getKisaAdi();
+						}
 						ExcelUtil.baslikCell(cell, anchor, helper, drawing, aciklama, title);
 						if (argeGoster) {
 							if (arge) {
@@ -3448,6 +3469,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			}
 
 		}
+		vardiyaZamanMap = null;
 
 		try {
 
