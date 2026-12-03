@@ -211,6 +211,8 @@ public class VardiyaOzetRaporuHome extends EntityHome<VardiyaGun> implements Ser
 			sb.append(" and P." + Personel.COLUMN_NAME_TESIS + " = " + aramaSecenekleri.getTesisId());
 		if (aramaSecenekleri.getSirketId() != null)
 			sb.append(" and P." + Personel.COLUMN_NAME_SIRKET + " = " + aramaSecenekleri.getSirketId());
+		// if (PdksUtil.getCanliSunucuDurum() == false && PdksUtil.getTestSunucuDurum() == false)
+		// sb.append(" and P." + Personel.COLUMN_NAME_EK_SAHA3 + " = 12773");
 
 		if (PdksUtil.hasStringValue(sicilNo)) {
 			sb.append(" and P." + Personel.COLUMN_NAME_PDKS_SICIL_NO + " = :s");
@@ -227,6 +229,7 @@ public class VardiyaOzetRaporuHome extends EntityHome<VardiyaGun> implements Ser
 		List<HareketKGS> kgsList = new ArrayList<HareketKGS>();
 		Date tarih1 = null;
 		Date tarih2 = null;
+		Date bugun = new Date();
 		List<Personel> kgsIptaller = new ArrayList<Personel>();
 		for (Iterator iterator = tumPersoneller.iterator(); iterator.hasNext();) {
 			Personel pdksPersonel = (Personel) iterator.next();
@@ -258,7 +261,6 @@ public class VardiyaOzetRaporuHome extends EntityHome<VardiyaGun> implements Ser
 				vardiyaGunList = getVardiyalariOku(oncekiGun, tumPersoneller, date, date);
 			} catch (Exception e) {
 			}
-			Date bugun = new Date();
 			List<Long> perIdList = new ArrayList<Long>();
 			tarih1 = PdksUtil.tariheGunEkleCikar(basTarih, -1);
 			for (Iterator iterator = vardiyaGunList.iterator(); iterator.hasNext();) {
@@ -329,6 +331,7 @@ public class VardiyaOzetRaporuHome extends EntityHome<VardiyaGun> implements Ser
 					try {
 						TreeMap<String, Liste> veriMap = new TreeMap<String, Liste>();
 						TreeMap<Long, Vardiya> vardiyaDataMap = new TreeMap<Long, Vardiya>();
+						TreeMap<String, Vardiya> vardiyaSaatMap = new TreeMap<String, Vardiya>();
 						TreeMap<String, VardiyaGun> vardiyaGunDataMap = new TreeMap<String, VardiyaGun>();
 						List<VardiyaGun> fmiList = new ArrayList<VardiyaGun>();
 						boolean fmiVardiyaOzetRapor = ortakIslemler.getParameterKey("fmiVardiyaOzetRapor").equals("1") || authenticatedUser.isAdmin();
@@ -343,7 +346,7 @@ public class VardiyaOzetRaporuHome extends EntityHome<VardiyaGun> implements Ser
 								continue;
 
 							Vardiya vardiya = vardiyaGun.getIslemVardiya();
-
+							Long vardiyaId = vardiya != null && vardiya.getId() != null ? vardiya.getId() : 0L;
 							Personel personel = vardiyaGun.getPersonel();
 
 							vardiyaGun.setHareketler(null);
@@ -356,7 +359,16 @@ public class VardiyaOzetRaporuHome extends EntityHome<VardiyaGun> implements Ser
 							Date erkenCikmaZamani = vardiya.getVardiyaTelorans1BitZaman();
 							Date erkenGelmeZamani = vardiya.getVardiyaTelorans1BasZaman();
 							Date gecGelmeZamani = vardiya.getVardiyaTelorans2BasZaman();
-							vardiyaDataMap.put(vardiya.getId(), vardiya);
+							if (!vardiyaDataMap.containsKey(vardiyaId) && vardiya.isCalisma()) {
+								String key = authenticatedUser.timeFormatla(vardiya.getBasZaman()) + " - " + authenticatedUser.timeFormatla(vardiya.getBitZaman());
+								if (vardiyaSaatMap.containsKey(key)) {
+									Long vardiyaId2 = vardiyaSaatMap.get(key).getId();
+									if (vardiyaId2.longValue() > 0L)
+										vardiyaId = vardiyaId2;
+								} else
+									vardiyaSaatMap.put(key, vardiya);
+							}
+							vardiyaDataMap.put(vardiyaId, vardiya);
 
 							Long perKGSId = vardiyaGun.getPersonel().getPersonelKGS().getId();
 							List<HareketKGS> list = hMap.containsKey(perKGSId) ? hMap.get(perKGSId) : new ArrayList<HareketKGS>();
@@ -448,7 +460,7 @@ public class VardiyaOzetRaporuHome extends EntityHome<VardiyaGun> implements Ser
 								altBolumVar = true;
 							}
 							String veriKey = calismaSekliId + "_" + bolumId + "_" + altBolumId;
-							String key = veriKey + "_" + vardiya.getId();
+							String key = veriKey + "_" + vardiyaId;
 
 							Liste liste = null;
 
