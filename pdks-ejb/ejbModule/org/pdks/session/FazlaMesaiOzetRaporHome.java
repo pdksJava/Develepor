@@ -3132,6 +3132,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						String title = saatDurum && vardiya != null ? vardiyaGun.fazlaMesaiTitle(authenticatedUser) : null;
 						if (saatDurum == false && vardiya != null && vardiyaGun.isIzinli() == false) {
 							if (vardiya.isCalisma()) {
+								title = vardiya.getKisaAdi();
 								if (vardiyaZamanMap.containsKey(vardiya.getId()))
 									aciklama = vardiyaZamanMap.get(vardiya.getId());
 								else {
