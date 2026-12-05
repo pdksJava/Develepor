@@ -8,7 +8,7 @@
 		<h:outputText value="#{ortakIslemler.getMenuAdi('vardiyaOzetRaporu')}" />
 	</ui:define>
 	<ui:define name="body">
-
+		
 		<h:form id="formVardiyaOzetRaporu">
 
 			<rich:panel header="#{ortakIslemler.getMenuUserAdi(vardiyaOzetRaporuHome.session,'vardiyaOzetRaporu')}">
@@ -43,10 +43,11 @@
 									disabled="#{vardiyaOzetRaporuHome.aramaSecenekleri.tesisList.size() == 1}">
 									<f:selectItem itemLabel="Lütfen seçiniz" />
 									<f:selectItems value="#{vardiyaOzetRaporuHome.aramaSecenekleri.tesisList}" />
+									<a4j:support event="onchange" action="#{ortakIslemler.emtpyAjaxFunction()}" ajaxSingle="true" reRender="sicilNo" />
 
 								</h:selectOneMenu>
 							</s:decorate>
-							<s:decorate template="/layout/edit.xhtml">
+							<s:decorate template="/layout/edit.xhtml" id="sicilNo">
 								<ui:define name="label">#{ortakIslemler.personelNoAciklama()}</ui:define>
 								<h:inputText value="#{vardiyaOzetRaporuHome.sicilNo}">
 									<a4j:support event="onchange" status="ajaxStatus" ajaxSingle="true" reRender="vardiyaOzetPanel"
@@ -81,209 +82,217 @@
 						<a4j:support event="oncomplete" status="ajaxStatus" />
 					</h:commandLink>
 				</ui:fragment>
-				<ui:fragment rendered="#{not empty vardiyaOzetRaporuHome.puantajList}">
 
-					<table class="rich-table">
-						<thead class="rich-table-thead">
-							<tr class="rich-table-subheader">
+				<rich:panel rendered="#{not empty vardiyaOzetRaporuHome.puantajList}" style="overflow: auto;">
 
-								<th style="width: 150px">VARDİYA ÖZET RAPOR</th>
-								<ui:repeat value="#{vardiyaOzetRaporuHome.vardiyaList}" var="vardiya">
-									<th style="width: 40px"><ui:fragment rendered="#{vardiya.calisma}">
+					<div class="#{authenticatedUser.scroolClass}" id="#{authenticatedUser.scroolDiv}">
+						<table class="rich-table" border="0" cellpadding="0" cellspacing="0">
+							<colgroup span="#{vardiyaOzetRaporuHome.vardiyaList.size()+4}"></colgroup>
+							<thead class="rich-table-thead">
+								<tr class="rich-table-header">
+									<th class="rich-table-headercell" colspan="#{vardiyaOzetRaporuHome.vardiyaList.size()+4}" scope="colgroup">#{ortakIslemler.getMenuAdi('vardiyaOzetRaporu')}</th>
+								</tr>
+								<tr class="rich-table-subheader">
+
+									<th class="rich-table-subheadercell" scope="col" style="width: 150px"></th>
+									<ui:repeat value="#{vardiyaOzetRaporuHome.vardiyaList}" var="vardiya">
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px"><ui:fragment rendered="#{vardiya.calisma}">
 									#{authenticatedUser.timeFormatla(vardiya.basZaman)} :
 										#{authenticatedUser.timeFormatla(vardiya.bitZaman)}
 										</ui:fragment> <ui:fragment rendered="#{vardiya.calisma == false}">
 										#{vardiya.adi}
 										</ui:fragment></th>
-								</ui:repeat>
-								<th style="width: 50px">ÇALIŞAN SAYISI</th>
-								<th style="width: 50px">İZİNLİ SAYISI</th>
-								<th style="width: 50px">TOPLAM SAYI</th>
-							</tr>
-						</thead>
-						<tbody>
-							<a4j:repeat value="#{vardiyaOzetRaporuHome.puantajList}" var="aylikPuantaj">
-								<tr>
-									<td class="#{aylikPuantaj.trClass}" style="width: 150px"><b> <ui:fragment rendered="#{aylikPuantaj.pdksPersonel.ekSaha3 != null}">
+									</ui:repeat>
+									<th class="rich-table-subheadercell" scope="col" style="width: 50px">ÇALIŞAN SAYISI</th>
+									<th class="rich-table-subheadercell" scope="col" style="width: 50px">İZİNLİ SAYISI</th>
+									<th class="rich-table-subheadercell" scope="col" style="width: 50px">TOPLAM SAYI</th>
+								</tr>
+							</thead>
+							<tbody>
+								<a4j:repeat value="#{vardiyaOzetRaporuHome.puantajList}" var="aylikPuantaj">
+									<tr class="rich-table-row #{aylikPuantaj.trClass}">
+										<td class="rich-table-cell" style="width: 150px"><b> <ui:fragment rendered="#{aylikPuantaj.pdksPersonel.ekSaha3 != null}">
 									#{aylikPuantaj.pdksPersonel.ekSaha3.aciklama}
 									<ui:fragment rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and aylikPuantaj.pdksPersonel.altBolumGrupGoster }">
 									   #{aylikPuantaj.pdksPersonel.ekSaha4.aciklama}
 									</ui:fragment>
-											</ui:fragment> <ui:fragment rendered="#{aylikPuantaj.pdksPersonel.ekSaha3 == null}">
-												<ui:fragment rendered="#{aylikPuantaj.pdksPersonel.calismaModeli != null}">
+												</ui:fragment> <ui:fragment rendered="#{aylikPuantaj.pdksPersonel.ekSaha3 == null}">
+													<ui:fragment rendered="#{aylikPuantaj.pdksPersonel.calismaModeli != null}">
 									#{aylikPuantaj.pdksPersonel.calismaModeli.ozelAciklama}
 								</ui:fragment>
-												<ui:fragment rendered="#{aylikPuantaj.pdksPersonel.calismaModeli == null}">
+													<ui:fragment rendered="#{aylikPuantaj.pdksPersonel.calismaModeli == null}">
 									TOPLAM
 								</ui:fragment>
 
+												</ui:fragment>
+
+										</b></td>
+										<a4j:repeat value="#{aylikPuantaj.ayinVardiyalari}" var="vardiyaGun">
+											<td class="rich-table-cell" style="width: 40px" align="center"><h:outputText
+													value="#{authenticatedUser.sayiFormatliGoster(vardiyaGun.calismaSuresi)}" rendered="#{vardiyaGun.calismaSuresi>0}" /></td>
+										</a4j:repeat>
+										<td class="rich-table-cell" align="center" style="width: 50px"><h:outputText
+												value="#{authenticatedUser.sayiFormatliGoster(aylikPuantaj.fazlaMesaiSure)}" rendered="#{aylikPuantaj.fazlaMesaiSure>0}" /></td>
+										<td class="rich-table-cell" align="center" style="width: 50px"><h:outputText
+												value="#{authenticatedUser.sayiFormatliGoster(aylikPuantaj.izinSuresi)}" rendered="#{aylikPuantaj.izinSuresi>0}" /></td>
+										<td class="rich-table-cell" align="center" style="width: 50px"><h:outputText
+												value="#{authenticatedUser.sayiFormatliGoster(aylikPuantaj.izinSuresi+aylikPuantaj.fazlaMesaiSure)}" /></td>
+									</tr>
+								</a4j:repeat>
+
+							</tbody>
+						</table>
+
+
+						<ui:fragment
+							rendered="#{not empty vardiyaOzetRaporuHome.izinVardiyaGunList or not empty vardiyaOzetRaporuHome.gelmeyenVardiyaGunList or not empty vardiyaOzetRaporuHome.gecGelenVardiyaGunList}">
+
+							<table class="rich-table" width="500" border="0" cellpadding="0" cellspacing="0">
+								<thead class="rich-table-thead">
+									<tr class="rich-table-header">
+										<th class="rich-table-headercell" scope="col" colspan="9">RAPOR/İZİN/GEÇ GİRİŞ TABLOSU</th>
+									</tr>
+									<tr class="rich-table-subheader">
+										<th class="rich-table-subheadercell" scope="col" style="width: 30px">#{ortakIslemler.personelNoAciklama()}</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">Adı</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">Soyadı</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 100px">#{ortakIslemler.sirketAciklama()}</th>
+										<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
+											<th class="rich-table-subheadercell" scope="col" style="width: 100px">#{ortakIslemler.tesisAciklama()}</th>
+										</ui:fragment>
+										<th class="rich-table-subheadercell" scope="col" style="width: 100px">#{vardiyaOzetRaporuHome.bolumAciklama}</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">#{ortakIslemler.tarihAciklama()}</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">Giriş Saati</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 200px">Açıklama</th>
+
+									</tr>
+								</thead>
+								<tbody>
+									<a4j:repeat value="#{vardiyaOzetRaporuHome.izinVardiyaGunList}" var="vardiyaGun">
+										<tr class="rich-table-row #{vardiyaGun.tdClass}">
+											<td class="rich-table-cell" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.ad}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
+											<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
+												<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
 											</ui:fragment>
-
-									</b></td>
-									<a4j:repeat value="#{aylikPuantaj.ayinVardiyalari}" var="vardiyaGun">
-										<td class="#{aylikPuantaj.trClass}" style="width: 40px" align="center"><h:outputText
-												value="#{authenticatedUser.sayiFormatliGoster(vardiyaGun.calismaSuresi)}" rendered="#{vardiyaGun.calismaSuresi>0}" /></td>
-									</a4j:repeat>
-									<td class="#{aylikPuantaj.trClass}" align="center" style="width: 50px"><h:outputText
-											value="#{authenticatedUser.sayiFormatliGoster(aylikPuantaj.fazlaMesaiSure)}" rendered="#{aylikPuantaj.fazlaMesaiSure>0}" /></td>
-									<td class="#{aylikPuantaj.trClass}" align="center" style="width: 50px"><h:outputText
-											value="#{authenticatedUser.sayiFormatliGoster(aylikPuantaj.izinSuresi)}" rendered="#{aylikPuantaj.izinSuresi>0}" /></td>
-									<td class="#{aylikPuantaj.trClass}" align="center" style="width: 50px"><h:outputText
-											value="#{authenticatedUser.sayiFormatliGoster(aylikPuantaj.izinSuresi+aylikPuantaj.fazlaMesaiSure)}" /></td>
-								</tr>
-							</a4j:repeat>
-
-						</tbody>
-					</table>
-				</ui:fragment>
-				<ui:fragment
-					rendered="#{not empty vardiyaOzetRaporuHome.izinVardiyaGunList or not empty vardiyaOzetRaporuHome.gelmeyenVardiyaGunList or not empty vardiyaOzetRaporuHome.gecGelenVardiyaGunList}">
-
-					<table class="rich-table" width="500">
-						<thead class="rich-table-thead">
-							<tr class="rich-table-subheader">
-								<TH colspan="9">RAPOR/İZİN/GEÇ GİRİŞ TABLOSU</TH>
-							</tr>
-							<tr>
-								<th style="width: 30px">#{ortakIslemler.personelNoAciklama()}</th>
-								<th style="width: 40px">Adı</th>
-								<th style="width: 40px">Soyadı</th>
-								<th style="width: 100px">#{ortakIslemler.sirketAciklama()}</th>
-								<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
-									<th style="width: 100px">#{ortakIslemler.tesisAciklama()}</th>
-								</ui:fragment>
-								<th style="width: 100px">#{vardiyaOzetRaporuHome.bolumAciklama}</th>
-								<th style="width: 40px">#{ortakIslemler.tarihAciklama()}</th>
-								<th style="width: 40px">Giriş Saati</th>
-								<th style="width: 200px">Açıklama</th>
-
-							</tr>
-						</thead>
-						<tbody>
-							<a4j:repeat value="#{vardiyaOzetRaporuHome.izinVardiyaGunList}" var="vardiyaGun">
-								<tr>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.ad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
-									<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
-										<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
-									</ui:fragment>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
-											rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
+													rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
 									   #{vardiyaGun.personel.ekSaha4.aciklama}
 									</ui:fragment>
 
 
-									</td>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px"></td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 200px"><ui:fragment rendered="#{vardiyaGun.izin.izinTipi != null}">#{vardiyaGun.izin.izinTipi.izinTipiTanim.aciklama}</ui:fragment>
-										<ui:fragment rendered="#{vardiyaGun.izin.izinTipi == null}">#{vardiyaGun.vardiya.adi}</ui:fragment> <ui:fragment
-											rendered="#{authenticatedUser.admin and vardiyaGun.izin != null}"> (#{vardiyaGun.vardiya.adi})</ui:fragment></td>
-								</tr>
-							</a4j:repeat>
-							<a4j:repeat value="#{vardiyaOzetRaporuHome.gecGelenVardiyaGunList}" var="vardiyaGun">
-								<tr>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.ad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
-									<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
-										<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
-									</ui:fragment>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
-											rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
+											</td>
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
+											<td class="rich-table-cell" style="width: 40px"></td>
+											<td class="rich-table-cell" style="width: 200px"><ui:fragment rendered="#{vardiyaGun.izin.izinTipi != null}">#{vardiyaGun.izin.izinTipi.izinTipiTanim.aciklama}</ui:fragment>
+												<ui:fragment rendered="#{vardiyaGun.izin.izinTipi == null}">#{vardiyaGun.vardiya.adi}</ui:fragment> <ui:fragment
+													rendered="#{authenticatedUser.admin and vardiyaGun.izin != null}"> (#{vardiyaGun.vardiya.adi})</ui:fragment></td>
+										</tr>
+									</a4j:repeat>
+									<a4j:repeat value="#{vardiyaOzetRaporuHome.gecGelenVardiyaGunList}" var="vardiyaGun">
+										<tr class="rich-table-row #{vardiyaGun.tdClass}">
+											<td class="rich-table-cell" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.ad}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
+											<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
+												<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
+											</ui:fragment>
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
+													rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
 									   #{vardiyaGun.personel.ekSaha4.aciklama}
 									</ui:fragment></td>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 40px">#{authenticatedUser.timeFormatla(vardiyaGun.ilkGiris.zaman)}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 200px"><ui:fragment rendered="#{vardiyaGun.ilkGiris != null}">
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.timeFormatla(vardiyaGun.ilkGiris.zaman)}</td>
+											<td class="rich-table-cell" style="width: 200px"><ui:fragment rendered="#{vardiyaGun.ilkGiris != null}">
 									Geç giriş [#{authenticatedUser.dateTimeFormatla(vardiyaGun.islemVardiya.vardiyaBasZaman)}]
 									
 									</ui:fragment></td>
-								</tr>
-							</a4j:repeat>
-							<a4j:repeat value="#{vardiyaOzetRaporuHome.gelmeyenVardiyaGunList}" var="vardiyaGun">
+										</tr>
+									</a4j:repeat>
+									<a4j:repeat value="#{vardiyaOzetRaporuHome.gelmeyenVardiyaGunList}" var="vardiyaGun">
 
-								<tr>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.ad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
-									<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
-										<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
-									</ui:fragment>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
-											rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
-									   #{vardiyaGun.personel.ekSaha4.aciklama}
-									</ui:fragment></td>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px"></td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 200px"><b> <ui:fragment rendered="#{vardiyaGun.vardiya.FMI}">#{vardiyaGun.vardiya.adi}</ui:fragment>
-											<ui:fragment rendered="#{vardiyaGun.vardiya.FMI == false}">
-												<ui:fragment rendered="#{vardiyaGun.personel.mailTakip}">DEVAMSIZLIK <ui:fragment rendered="#{authenticatedUser.admin}"> (#{vardiyaGun.vardiya.adi})</ui:fragment>
-												</ui:fragment>
-												<ui:fragment rendered="#{vardiyaGun.personel.mailTakip == null or vardiyaGun.personel.mailTakip == false}">
-													<SPAN style="color: red;">DEVAMSIZLIK</SPAN>
-												</ui:fragment>
-
-
+										<tr class="rich-table-row #{vardiyaGun.tdClass}">
+											<td class="rich-table-cell" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.ad}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
+											<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
+												<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
 											</ui:fragment>
-
-									</b></td>
-								</tr>
-							</a4j:repeat>
-
-						</tbody>
-					</table>
-				</ui:fragment>
-				<ui:fragment rendered="#{not empty vardiyaOzetRaporuHome.erkenCikanVardiyaGunList}">
-					<table class="rich-table" width="500">
-						<thead class="rich-table-thead">
-							<tr class="rich-table-subheader">
-								<TH colspan="9">ERKEN ÇIKAN TABLOSU</TH>
-							</tr>
-							<tr>
-								<th style="width: 30px">#{ortakIslemler.personelNoAciklama()}</th>
-								<th style="width: 40px">Adı</th>
-								<th style="width: 40px">Soyadı</th>
-								<th style="width: 100px">#{ortakIslemler.sirketAciklama()}</th>
-								<ui:fragment rendered="#{vardiyaOzetRaporuHome.digerTesisDurum}">
-									<th style="width: 100px">#{ortakIslemler.tesisAciklama()}</th>
-								</ui:fragment>
-								<th style="width: 100px">#{vardiyaOzetRaporuHome.bolumAciklama}</th>
-								<th style="width: 40px">#{ortakIslemler.tarihAciklama()}</th>
-								<th style="width: 40px">Çıkış Saati</th>
-								<th style="width: 200px">Açıklama</th>
-
-							</tr>
-						</thead>
-						<tbody>
-
-							<a4j:repeat value="#{vardiyaOzetRaporuHome.erkenCikanVardiyaGunList}" var="vardiyaGun">
-								<tr>
-
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.ad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
-									<ui:fragment rendered="#{vardiyaOzetRaporuHome.digerTesisDurum}">
-										<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
-									</ui:fragment>
-									<td class="#{vardiyaGun.tdClass}" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
-											rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
+													rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
 									   #{vardiyaGun.personel.ekSaha4.aciklama}
 									</ui:fragment></td>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
-									<td class="#{vardiyaGun.tdClass}" align="center" style="width: 40px">#{authenticatedUser.timeFormatla(vardiyaGun.sonCikis.zaman)}</td>
-									<td class="#{vardiyaGun.tdClass}" style="width: 200px">Erken çıkış
-										[#{authenticatedUser.dateTimeFormatla(vardiyaGun.islemVardiya.vardiyaBitZaman)}]</td>
-								</tr>
-							</a4j:repeat>
-						</tbody>
-					</table>
-				</ui:fragment>
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
+											<td class="rich-table-cell" style="width: 40px"></td>
+											<td class="rich-table-cell" style="width: 200px"><b> <ui:fragment rendered="#{vardiyaGun.vardiya.FMI}">#{vardiyaGun.vardiya.adi}</ui:fragment>
+													<ui:fragment rendered="#{vardiyaGun.vardiya.FMI == false}">
+														<ui:fragment rendered="#{vardiyaGun.personel.mailTakip}">DEVAMSIZLIK <ui:fragment rendered="#{authenticatedUser.admin}"> (#{vardiyaGun.vardiya.adi})</ui:fragment>
+														</ui:fragment>
+														<ui:fragment rendered="#{vardiyaGun.personel.mailTakip == null or vardiyaGun.personel.mailTakip == false}">
+															<SPAN style="color: red;">DEVAMSIZLIK</SPAN>
+														</ui:fragment>
+
+
+													</ui:fragment>
+
+											</b></td>
+										</tr>
+									</a4j:repeat>
+
+								</tbody>
+							</table>
+						</ui:fragment>
+						<ui:fragment rendered="#{not empty vardiyaOzetRaporuHome.erkenCikanVardiyaGunList}">
+							<table class="rich-table" width="500">
+								<thead class="rich-table-thead">
+									<tr class="rich-table-header">
+										<th class="rich-table-headercell" scope="col" colspan="9">ERKEN ÇIKAN TABLOSU</th>
+									</tr>
+									<tr class="rich-table-subheader">
+										<th class="rich-table-subheadercell" scope="col" style="width: 30px">#{ortakIslemler.personelNoAciklama()}</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">Adı</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">Soyadı</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 100px">#{ortakIslemler.sirketAciklama()}</th>
+										<ui:fragment rendered="#{vardiyaOzetRaporuHome.digerTesisDurum}">
+											<th class="rich-table-subheadercell" scope="col" style="width: 100px">#{ortakIslemler.tesisAciklama()}</th>
+										</ui:fragment>
+										<th class="rich-table-subheadercell" scope="col" style="width: 100px">#{vardiyaOzetRaporuHome.bolumAciklama}</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">#{ortakIslemler.tarihAciklama()}</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 40px">Çıkış Saati</th>
+										<th class="rich-table-subheadercell" scope="col" style="width: 200px">Açıklama</th>
+
+									</tr>
+								</thead>
+								<tbody>
+
+									<a4j:repeat value="#{vardiyaOzetRaporuHome.erkenCikanVardiyaGunList}" var="vardiyaGun">
+										<tr class="rich-table-row #{vardiyaGun.tdClass}">
+
+											<td class="rich-table-cell" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.ad}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
+											<ui:fragment rendered="#{vardiyaOzetRaporuHome.digerTesisDurum}">
+												<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
+											</ui:fragment>
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
+													rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
+									   #{vardiyaGun.personel.ekSaha4.aciklama}
+									</ui:fragment></td>
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.timeFormatla(vardiyaGun.sonCikis.zaman)}</td>
+											<td class="rich-table-cell" style="width: 200px">Erken çıkış [#{authenticatedUser.dateTimeFormatla(vardiyaGun.islemVardiya.vardiyaBitZaman)}]</td>
+										</tr>
+									</a4j:repeat>
+								</tbody>
+							</table>
+						</ui:fragment>
+					</div>
+				</rich:panel>
 			</a4j:outputPanel>
 
 		</h:form>
