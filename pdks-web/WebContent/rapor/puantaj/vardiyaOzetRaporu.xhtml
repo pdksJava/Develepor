@@ -193,20 +193,20 @@
 									</a4j:repeat>
 									<a4j:repeat value="#{vardiyaOzetRaporuHome.gecGelenVardiyaGunList}" var="vardiyaGun">
 										<tr class="rich-table-row #{vardiyaGun.tdClass}">
-											<td align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
-											<td style="width: 40px">#{vardiyaGun.personel.ad}</td>
-											<td style="width: 40px">#{vardiyaGun.personel.soyad}</td>
-											<td style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
+											<td class="rich-table-cell" align="center" style="width: 30px">#{vardiyaGun.personel.pdksSicilNo}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.ad}</td>
+											<td class="rich-table-cell" style="width: 40px">#{vardiyaGun.personel.soyad}</td>
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.sirket.ad}</td>
 											<ui:fragment rendered="#{vardiyaOzetRaporuHome.tesisDurum}">
-												<td style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
+												<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.tesis.aciklama}</td>
 											</ui:fragment>
-											<td style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
+											<td class="rich-table-cell" style="width: 100px">#{vardiyaGun.personel.ekSaha3.aciklama} <ui:fragment
 													rendered="#{vardiyaOzetRaporuHome.ekSaha4Tanim != null and vardiyaGun.personel.altBolumGrupGoster}">
 									   #{vardiyaGun.personel.ekSaha4.aciklama}
 									</ui:fragment></td>
-											<td align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
-											<td align="center" style="width: 40px">#{authenticatedUser.timeFormatla(vardiyaGun.ilkGiris.zaman)}</td>
-											<td style="width: 200px"><ui:fragment rendered="#{vardiyaGun.ilkGiris != null}">
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.dateFormatla(vardiyaGun.vardiyaDate)}</td>
+											<td class="rich-table-cell" align="center" style="width: 40px">#{authenticatedUser.timeFormatla(vardiyaGun.ilkGiris.zaman)}</td>
+											<td class="rich-table-cell" style="width: 200px"><ui:fragment rendered="#{vardiyaGun.ilkGiris != null}">
 									Geç giriş [#{authenticatedUser.dateTimeFormatla(vardiyaGun.islemVardiya.vardiyaBasZaman)}]
 									
 									</ui:fragment></td>
