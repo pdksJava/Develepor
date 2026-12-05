@@ -62,6 +62,7 @@ import org.pdks.security.entity.UserDigerOrganizasyon;
 import org.pdks.security.entity.UserRoles;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.internal.LinkedTreeMap;
 
 public class PdksVeriOrtakAktar implements Serializable {
@@ -103,7 +104,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 
 	private KapiSirket kapiSirket = null;
 
-	private String mesaj = null, dosyaEkAdi, parentBordroTanimKoduStr = "", kapiGiris, uygulamaBordro, ekSahaAdi = "", servisAdi, kgsPersonelSPAdi;
+	private String mesaj = null, dosyaEkAdi, parentBordroTanimKoduStr = "", kapiGiris, uygulamaBordro, ekSahaAdi = "", servisAdi, kgsPersonelSPAdi, spPersonelKGSJSONAdi;
 
 	private Date bugun = null, ayBasi = null, minDate = null, sistemBaslangicTarihi;
 
@@ -130,6 +131,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 	private LinkedHashMap<String, HashMap<String, List<User>>> ikUserMap;
 	private LinkedHashMap<String, HashMap<String, List>> hataIKMap;
 	private Sirket personelSirket;
+	private Gson gson = null;
 
 	public PdksVeriOrtakAktar() {
 		super();
@@ -140,6 +142,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 			bugun = new Date();
 			fields = new HashMap();
 			serviceData = null;
+			gson = new GsonBuilder().setDateFormat(FORMAT_DATE).create();
 		}
 	}
 
@@ -951,13 +954,18 @@ public class PdksVeriOrtakAktar implements Serializable {
 		fields.put("name", adi);
 		StringBuffer sb = new StringBuffer();
 		sb.append("select dbo.FN_GET_PARAMETRE_DEGER(:name) ");
-		List<Object> veriList = pdksDAO.getNativeSQLList(fields, sb, null);
-		if (veriList != null && !veriList.isEmpty()) {
-			Object object = veriList.get(0);
-			if (object != null && object instanceof String)
-				deger = (String) object;
+		try {
+			List<Object> veriList = pdksDAO.getNativeSQLList(fields, sb, null);
+			if (veriList != null && !veriList.isEmpty()) {
+				Object object = veriList.get(0);
+				if (object != null && object instanceof String)
+					deger = (String) object;
 
+			}
+		} catch (Exception e) {
+			logger.error(adi + "\n" + e);
 		}
+
 		return deger;
 	}
 
@@ -4301,6 +4309,16 @@ public class PdksVeriOrtakAktar implements Serializable {
 							}
 							if (personelKGSData != null)
 								personelKGSMap.put(personelERP.getPersonelNo(), personelKGSData);
+						} else if (spPersonelKGSJSONAdi != null) {
+							try {
+								personelKGSData = kgsPersonelVeriSJONOlustur(personelERP, null);
+							} catch (Exception e) {
+								logger.error(e);
+								e.printStackTrace();
+								personelKGSData = null;
+							}
+							if (personelKGSData != null)
+								personelKGSMap.put(personelERP.getPersonelNo(), personelKGSData);
 						}
 						if (gecmisTarih != null && iseBaslamaTarihi != null && iseBaslamaTarihi.before(gecmisTarih))
 							kayitYok = false;
@@ -4340,7 +4358,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 					if (tip.equals("P")) {
 						String erpAdSoyad = PdksUtil.setTurkishStr(PdksUtil.getAdSoyad(personelERP.getAdi(), personelERP.getSoyadi()));
 						String kgsAdSoyad = PdksUtil.setTurkishStr(PdksUtil.getAdSoyad(personelKGSData.getAd(), personelKGSData.getSoyad()));
-						if (kgsPersonelSPAdi == null) {
+						if (kgsPersonelSPAdi == null && spPersonelKGSJSONAdi == null) {
 							if (!kgsAdSoyad.equalsIgnoreCase(erpAdSoyad)) {
 								if (personelERP.getAdi() == null || personelERP.getSoyadi() == null) {
 									String mesaj = "adı ve soyadı";
@@ -4371,7 +4389,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 									}
 									boolean adiUyumlu = isBenzer(ad, kgsAd);
 									boolean soyadiUyumlu = isBenzer(personelKGS.getSoyad(), soyad);
-									if (kgsPersonelSPAdi == null && (!adiUyumlu || !soyadiUyumlu)) {
+									if (kgsPersonelSPAdi == null && spPersonelKGSJSONAdi == null && (!adiUyumlu || !soyadiUyumlu)) {
 										String mesaj = "";
 										if (!adiUyumlu && !soyadiUyumlu)
 											mesaj = "ad ve soyad";
@@ -4412,16 +4430,27 @@ public class PdksVeriOrtakAktar implements Serializable {
 				if (personelERP.getHataList().isEmpty() && personelKGSMap.containsKey(personelNo)) {
 					PersonelKGS personelKGS = personelKGSMap.get(personelNo);
 					if (personel != null) {
-						if (kgsPersonelSPAdi != null && personel.getId() != null) {
-							try {
-								personelKGS = kgsPersonelVeriOlustur(personelERP, personelKGS);
-							} catch (Exception e) {
-								logger.error(e);
-								e.printStackTrace();
-							}
-							if (personelKGS != null)
-								personelKGSMap.put(personelERP.getPersonelNo(), personelKGS);
+						if (personel.getId() != null) {
+							if (kgsPersonelSPAdi != null && personel.getId() != null) {
+								try {
+									personelKGS = kgsPersonelVeriOlustur(personelERP, personelKGS);
+								} catch (Exception e) {
+									logger.error(e);
+									e.printStackTrace();
+								}
+								if (personelKGS != null)
+									personelKGSMap.put(personelERP.getPersonelNo(), personelKGS);
 
+							} else if (spPersonelKGSJSONAdi != null) {
+								try {
+									personelKGS = kgsPersonelVeriSJONOlustur(personelERP, personelKGS);
+								} catch (Exception e) {
+									logger.error(e);
+									e.printStackTrace();
+								}
+								if (personelKGS != null)
+									personelKGSMap.put(personelERP.getPersonelNo(), personelKGS);
+							}
 						}
 
 						sablonList.clear();
@@ -5087,7 +5116,10 @@ public class PdksVeriOrtakAktar implements Serializable {
 			erpVeriOkuSavePersoneller = erpVeriOku;
 			Boolean servisDurum = !PdksUtil.getCanliSunucuDurum() || !(mailMap.containsKey(servisAdi + "Durum") && mailMap.get(servisAdi + "Durum").equals("0"));
 			if (servisDurum) {
-				kgsPersonelEntegrasyonVeriOlustur();
+				kgsPersonelSPAdi = null;
+				spPersonelKGSJSONAdi = kgsPersonelEntegrasyonVeriOlustur(Tanim.TIPI_KGS_JSON_ENTEGRASYON_ALAN);
+				if (spPersonelKGSJSONAdi == null)
+					kgsPersonelSPAdi = kgsPersonelEntegrasyonVeriOlustur(Tanim.TIPI_KGS_ENTEGRASYON_ALAN);
 				personelBilgileriniGuncelle(personelList);
 			} else {
 				for (PersonelERP personelERP2 : personelList) {
@@ -5095,6 +5127,67 @@ public class PdksVeriOrtakAktar implements Serializable {
 				}
 			}
 		}
+
+	}
+
+	/**
+	 * @param personelERP
+	 * @param personelKGS
+	 * @return
+	 * @throws Exception
+	 */
+	private PersonelKGS kgsPersonelVeriSJONOlustur(PersonelERP personelERP, PersonelKGS personelKGS) throws Exception {
+		LinkedHashMap<String, Object> veriMap = new LinkedHashMap<String, Object>();
+		for (Iterator iterator = kgsPersonelSPMap.keySet().iterator(); iterator.hasNext();) {
+			String key = (String) iterator.next();
+			Object value = null;
+			if (personelERP != null) {
+				String alanAdi = kgsPersonelSPMap.get(key);
+				if (alanAdi.equalsIgnoreCase("ID")) {
+					if (personelKGS != null)
+						value = personelKGS.getKgsId();
+				} else if (alanAdi.equalsIgnoreCase("ADI"))
+					value = personelERP.getAdi();
+				else if (alanAdi.equalsIgnoreCase("SOYADI"))
+					value = personelERP.getSoyadi();
+				else if (alanAdi.equalsIgnoreCase("PERSONEL_NO"))
+					value = personelERP.getPersonelNo();
+				else if (alanAdi.equalsIgnoreCase("KIMLIK_NO")) {
+					value = personelERP.getKimlikNo();
+					if (value == null && personelKGS != null)
+						value = personelKGS.getKimlikNo();
+				} else if (alanAdi.equalsIgnoreCase("ISE_GIRIS_TARIHI"))
+					value = getTarih(personelERP.getIseGirisTarihi(), FORMAT_DATE);
+				else if (alanAdi.equalsIgnoreCase("ISTEN_AYRILMA_TARIHI"))
+					value = getTarih(personelERP.getIstenAyrilmaTarihi(), FORMAT_DATE);
+				else if (alanAdi.equalsIgnoreCase("DOGUM_TARIHI"))
+					value = getTarih(personelERP.getDogumTarihi(), FORMAT_DATE);
+				else if (alanAdi.equalsIgnoreCase("KART_NO"))
+					value = personelKGS != null ? personelKGS.getKartNo() : null;
+			}
+			veriMap.put(key, value);
+
+		}
+		try {
+			if (veriMap.isEmpty() == false) {
+				String jsonStr = gson.toJson(veriMap);
+				veriMap.clear();
+				veriMap.put("jsonStr", jsonStr);
+				veriMap.put(BaseDAOHibernate.MAP_KEY_SELECT, spPersonelKGSJSONAdi);
+
+				List<PersonelKGS> list = pdksDAO.execSPList(veriMap, PersonelKGS.class);
+				if (list != null) {
+					if (list.size() == 1)
+						personelKGS = list.get(0);
+					list = null;
+				}
+			}
+
+		} catch (Exception e) {
+			logger.error(e);
+		}
+		veriMap = null;
+		return personelKGS;
 
 	}
 
@@ -5156,12 +5249,12 @@ public class PdksVeriOrtakAktar implements Serializable {
 		return personelKGS;
 	}
 
-	private void kgsPersonelEntegrasyonVeriOlustur() throws Exception {
+	private String kgsPersonelEntegrasyonVeriOlustur(String tipi) throws Exception {
+		String spName = null;
 		kgsPersonelSPMap = null;
-		kgsPersonelSPAdi = null;
 		StringBuffer sb = new StringBuffer();
 		HashMap fields = new HashMap();
-		fields.put("k", Tanim.TIPI_KGS_ENTEGRASYON_ALAN);
+		fields.put("k", tipi);
 		sb.append("select * from " + Tanim.TABLE_NAME + " " + PdksVeriOrtakAktar.getSelectLOCK());
 		sb.append(" where " + Tanim.COLUMN_NAME_TIPI + " =:k ");
 		List<Tanim> list = pdksDAO.getNativeSQLList(fields, sb, Tanim.class);
@@ -5181,7 +5274,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 			}
 			if (spTanim != null && list.isEmpty() == false) {
 				if (pdksDAO.isExisObject(spTanim.getErpKodu(), "P")) {
-					kgsPersonelSPAdi = spTanim.getErpKodu();
+					spName = spTanim.getErpKodu();
 					kgsPersonelSPMap = new LinkedHashMap<String, String>();
 					for (Tanim tanim : list)
 						kgsPersonelSPMap.put(tanim.getKodu(), tanim.getErpKodu());
@@ -5189,8 +5282,10 @@ public class PdksVeriOrtakAktar implements Serializable {
 			}
 
 		}
+
 		list = null;
 		fields = null;
+		return spName;
 	}
 
 	/**
@@ -6711,6 +6806,14 @@ public class PdksVeriOrtakAktar implements Serializable {
 
 	public void setMailGonderildi(boolean mailGonderildi) {
 		this.mailGonderildi = mailGonderildi;
+	}
+
+	public String getSpPersonelKGSJSONAdi() {
+		return spPersonelKGSJSONAdi;
+	}
+
+	public void setSpPersonelKGSJSONAdi(String spPersonelKGSJSONAdi) {
+		this.spPersonelKGSJSONAdi = spPersonelKGSJSONAdi;
 	}
 
 }
