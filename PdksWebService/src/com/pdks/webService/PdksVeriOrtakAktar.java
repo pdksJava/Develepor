@@ -1394,7 +1394,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 	private void saveFonksiyonVeri(String fonksiyonAdi, Object object) throws Exception {
 		logger.info(fonksiyonAdi + " " + erpVeriOku + " " + PdksUtil.getCurrentTimeStampStr());
 		if (!erpVeriOku) {
-			Gson gson = new Gson();
+			
 			String dataStr = object != null ? gson.toJson(object) : "";
 			if (PdksUtil.hasStringValue(dataStr)) {
 				if (serviceData == null) {
@@ -2270,7 +2270,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 					izinHakedisHataList.clear();
 			}
 			if (!izinHakedisHataList.isEmpty()) {
-				Gson gson = new Gson();
+				
 				String jsonStr = PdksUtil.toPrettyFormat(gson.toJson(izinHakedisHataList));
 				StringBuffer sb = new StringBuffer();
 				sb.append("<DIV>");
@@ -6169,7 +6169,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 		}
 		if (!hataList.isEmpty()) {
 			try {
-				Gson gson = new Gson();
+				
 				String jsonStr = null;
 				try {
 					jsonStr = PdksUtil.toPrettyFormat(gson.toJson(hataList));
@@ -6342,7 +6342,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 		}
 		if (!hataList.isEmpty() && (mailBosGonder == false || PdksUtil.isPazar() == false)) {
 			try {
-				Gson gson = new Gson();
+				
 				String jsonStr = PdksUtil.toPrettyFormat(gson.toJson(hataList));
 				String konu = uygulamaBordro + " savePersoneller problem";
 				if (hataList.size() == 1) {
@@ -6473,7 +6473,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 	 */
 	private String getJsonToXML(String jsonStr, String arrayTag, String[] dizi, String rootName) {
 		jsonStr = "{\"" + arrayTag + "\":" + jsonStr + "}";
-		Gson gson = new Gson();
+		
 		LinkedHashMap<String, Object> headerMap = gson.fromJson(jsonStr, LinkedHashMap.class);
 		jsonStr = "";
 		if (headerMap != null) {
