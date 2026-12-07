@@ -1955,8 +1955,8 @@ public class PdksVeriOrtakAktar implements Serializable {
 								else
 									dataMap.put("mesaj", denklestirmeAy.getAyAdi() + " " + denklestirmeAy.getYil() + " dönemi " + (denklestirmeAy.getDurum() ? " ait kayıt bulunamadı!" : " kapatılmıştır!"));
 								// mailAdresKontrol(mailObject, null);
-								Gson gs = new Gson();
-								String xml = PdksUtil.getJsonToXML(gs.toJson(dataMap), "getMesaiPDKS", null);
+								
+								String xml = PdksUtil.getJsonToXML(gson.toJson(dataMap), "getMesaiPDKS", null);
 								MailFile mailFile = new MailFile();
 								mailFile.setDisplayName(dosyaAdi);
 								mailFile.setIcerik(PdksUtil.getBytesUTF8(xml));
@@ -1965,7 +1965,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 								MailStatu statu = MailManager.ePostaGonder(mailMap);
 								if (mailGonderildi == false)
 									this.setMailGonderildi(statu != null && statu.isDurum());
-								gs = null;
+								
 								mailObject = null;
 							}
 						}
