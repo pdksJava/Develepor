@@ -58,7 +58,7 @@
 										<rich:toolTip for="copylink" value="Kopyala" />
 									</rich:column>
 
-									<rich:column rendered="#{authenticatedUser.admin or authenticatedUser.IKAdmin}">
+									<rich:column rendered="#{authenticatedUser.admin }">
 										<f:facet name="header">
 											<h:outputText value="#{ortakIslemler.vardiyaAciklama()} Id" />
 										</f:facet>
