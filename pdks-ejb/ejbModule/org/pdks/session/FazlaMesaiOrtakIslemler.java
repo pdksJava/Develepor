@@ -1685,8 +1685,8 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 				bordroDetayMap = new TreeMap<String, PersonelDenklestirmeBordroDetay>();
 			String spAylikOrganizasyon = "SP_UPDATE_PERS_DENK_ORG_DETAY";
 			boolean spAylikOrganizasyonVar = ortakIslemler.isExisStoreProcedure(spAylikOrganizasyon, session);
-
-			for (AylikPuantaj ap : puantajList) {
+			for (Iterator iterator = puantajList.iterator(); iterator.hasNext();) {
+				AylikPuantaj ap = (AylikPuantaj) iterator.next();
 				PersonelDenklestirme personelDenklestirme = ap.getPersonelDenklestirme();
 				if (!(personelDenklestirme.getDurum() || fazlaMesaiHesapla == false))
 					continue;
