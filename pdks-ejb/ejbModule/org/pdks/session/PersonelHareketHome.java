@@ -100,7 +100,7 @@ public class PersonelHareketHome extends EntityHome<HareketKGS> implements Seria
 	private DenklestirmeAy pdksDenklestirmeAy = null;
 	private VardiyaGun islemVardiyaGun;
 	private String islemTipi, donusAdres = "", planKey;
-	private boolean denklestirmeAyDurum, ikRole, adminRole;
+	private boolean denklestirmeAyDurum, ikRole, adminRole, argeGiris = false;
 	private Boolean visibled = false, kgsUpdateGoster = false;
 	private Tanim sonIslemNeden = null;
 	private List<String> roller;
@@ -216,7 +216,6 @@ public class PersonelHareketHome extends EntityHome<HareketKGS> implements Seria
 			kapiList.add(manuelCikis);
 		}
 		List<SelectItem> kapiKGSList = ortakIslemler.getSelectItemList("kapiKGS", authenticatedUser);
-		;
 		if (!kapiList.isEmpty()) {
 			for (KapiView kapiKGS : kapiList) {
 				kapiKGSList.add(new SelectItem(kapiKGS.getId(), kapiKGS.getKapiAciklama()));
@@ -232,6 +231,12 @@ public class PersonelHareketHome extends EntityHome<HareketKGS> implements Seria
 	 */
 	private List<KapiView> setManuelKapi() {
 		List<KapiView> kapiList = ortakIslemler.fillKapiPDKSList(session);
+		for (Iterator iterator = kapiList.iterator(); iterator.hasNext();) {
+			KapiView kapiView = (KapiView) iterator.next();
+			Kapi kapi = kapiView.getKapiKGS().getKapi();
+			if (kapi.isArgeMi() != argeGiris)
+				iterator.remove();
+		}
 		HashMap<String, KapiView> manuelKapiMap = ortakIslemler.getManuelKapiMap(kapiList, session);
 		manuelGiris = manuelKapiMap.get(Kapi.TIPI_KODU_GIRIS);
 		manuelCikis = manuelKapiMap.get(Kapi.TIPI_KODU_CIKIS);
@@ -349,6 +354,7 @@ public class PersonelHareketHome extends EntityHome<HareketKGS> implements Seria
 		LinkedHashMap<String, Object> veriLastMap = ortakIslemler.getLastParameter("personelHareket", session);
 		islemVardiyaGun = null;
 		if (planKey != null) {
+			String str = PdksUtil.getDecodeStringByBase64(planKey).toLowerCase();
 			if (fazlaMesaiVardiyaGun != null) {
 				fazlaMesaiGiris = !ikRole;
 				dateStr = PdksUtil.convertToDateString(fazlaMesaiVardiyaGun.getVardiyaDate(), "yyyyMMdd");
@@ -356,6 +362,7 @@ public class PersonelHareketHome extends EntityHome<HareketKGS> implements Seria
 				perKGSId = fazlaMesaiPersonel.getPersonelKGS().getId();
 				islemVardiyaGun = (VardiyaGun) fazlaMesaiVardiyaGun.clone();
 			}
+			argeGiris = str.indexOf("arge") > 0;
 
 		} else {
 			if (fazlaMesaiVardiyaGun == null)
@@ -925,6 +932,11 @@ public class PersonelHareketHome extends EntityHome<HareketKGS> implements Seria
 					HashMap<String, String> hareketMap = new HashMap<String, String>();
 					for (Iterator<HareketKGS> iterator = list.iterator(); iterator.hasNext();) {
 						HareketKGS kgsHareket = iterator.next();
+						Kapi kapi = kgsHareket.getKapiKGS().getKapi();
+						if (kapi.isArgeMi() != argeGiris) {
+							iterator.remove();
+							continue;
+						}
 						if (hareketMap.containsKey(kgsHareket.getId()))
 							continue;
 						if (kgsHareket.getIslem() != null && kgsHareket.getIslem().getIslemTipi().equals("U") && (kgsHareket.getSirket().equals(HareketKGS.GIRIS_ISLEM_YAPAN_SIRKET_KGS)))
@@ -1464,6 +1476,14 @@ public class PersonelHareketHome extends EntityHome<HareketKGS> implements Seria
 
 	public static void setSayfaURL(String sayfaURL) {
 		PersonelHareketHome.sayfaURL = sayfaURL;
+	}
+
+	public boolean isArgeGiris() {
+		return argeGiris;
+	}
+
+	public void setArgeGiris(boolean argeGiris) {
+		this.argeGiris = argeGiris;
 	}
 
 }
