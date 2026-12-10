@@ -94,6 +94,15 @@
 								</f:facet>
 								<h:outputText value="#{authenticatedUser.getYesNo(kapi.arge)}" />
 							</rich:column>
+							<rich:column style="text-align: center;" rendered="#{kapiHome.argeGoster}">
+								<f:facet name="header">
+									<h:outputText value="ARGE Puantaj Ekle" />
+								</f:facet>
+								<ui:fragment rendered="#{kapi.arge}">
+									<h:outputText value="#{authenticatedUser.getYesNo(kapi.argeSaatEkle)}" />
+								</ui:fragment>
+
+							</rich:column>
 							<rich:column style="text-align: center;">
 								<f:facet name="header">
 									<h:outputText value="Aktif" />
@@ -193,6 +202,10 @@
 							<s:decorate template="/layout/edit.xhtml">
 								<ui:define name="label">ARGE</ui:define>
 								<h:selectBooleanCheckbox value="#{kapiHome.instance.arge}" />
+							</s:decorate>
+							<s:decorate template="/layout/edit.xhtml" rendered="#{kapiHome.instance.arge}">
+								<ui:define name="label">ARGE Puantaj Ekle</ui:define>
+								<h:selectBooleanCheckbox value="#{kapiHome.instance.argeSaatEkle}" />
 							</s:decorate>
 							<s:decorate template="/layout/edit.xhtml">
 								<ui:define name="label">Aktif</ui:define>

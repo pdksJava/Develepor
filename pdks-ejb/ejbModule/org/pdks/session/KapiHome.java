@@ -85,6 +85,8 @@ public class KapiHome extends EntityHome<Kapi> implements Serializable {
 				kapi.setGuncelleyenUser(authenticatedUser);
 				kapi.setGuncellemeTarihi(new Date());
 			}
+			if (kapi.isArgeMi() == false)
+				kapi.setArgeSaatEkle(Boolean.FALSE);
 			pdksEntityController.saveOrUpdate(session, entityManager, kapi);
 			pdksEntityController.sessionFlush(session);
 

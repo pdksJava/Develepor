@@ -27,6 +27,7 @@ public class Kapi extends BaseObject {
 	public static final String COLUMN_NAME_KAPI_TIPI = "KAPI_TIPI_ID";
 	public static final String COLUMN_NAME_PDKS = "PDKS";
 	public static final String COLUMN_NAME_ARGE = "ARGE";
+	public static final String COLUMN_NAME_ARGE_SAAT_EKLE = "ARGE_SAAT_EKLE";
 
 	// seam-gen attributes (you should probably edit these)
 	public static final String TIPI_KODU_GIRIS = "G";
@@ -36,7 +37,7 @@ public class Kapi extends BaseObject {
 	private KapiKGS kapiKGS;
 	private Tanim tipi;
 
-	private Boolean pdks = Boolean.TRUE, arge = Boolean.FALSE;
+	private Boolean pdks = Boolean.TRUE, arge = Boolean.FALSE, argeSaatEkle = Boolean.FALSE;
 	private KapiView kapiView;
 	private Integer version = 0;
 
@@ -90,18 +91,13 @@ public class Kapi extends BaseObject {
 		this.arge = arge;
 	}
 
-	@Transient
-	public boolean isArgeMi() {
-		return arge != null && arge.booleanValue();
+	@Column(name = COLUMN_NAME_ARGE_SAAT_EKLE)
+	public Boolean getArgeSaatEkle() {
+		return argeSaatEkle;
 	}
 
-	@Transient
-	public KapiView getKapiView() {
-		return kapiView;
-	}
-
-	public void setKapiView(KapiView kapiView) {
-		this.kapiView = kapiView;
+	public void setArgeSaatEkle(Boolean argeSaatEkle) {
+		this.argeSaatEkle = argeSaatEkle;
 	}
 
 	@ManyToOne(cascade = CascadeType.REFRESH)
@@ -145,6 +141,28 @@ public class Kapi extends BaseObject {
 		kapiView.setKapiAciklama(this.getAciklama());
 		return kapiView;
 
+	}
+
+	@Transient
+	public boolean isArgeMi() {
+		return arge != null && arge.booleanValue();
+	}
+
+	@Transient
+	public boolean isArgePuantajEklenir() {
+		boolean eklenir = false;
+		if (isArgeMi())
+			eklenir = argeSaatEkle != null && argeSaatEkle.booleanValue();
+		return eklenir;
+	}
+
+	@Transient
+	public KapiView getKapiView() {
+		return kapiView;
+	}
+
+	public void setKapiView(KapiView kapiView) {
+		this.kapiView = kapiView;
 	}
 
 	public void entityRefresh() {
