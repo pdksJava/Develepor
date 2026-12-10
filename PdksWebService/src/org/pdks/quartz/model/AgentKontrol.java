@@ -195,7 +195,7 @@ public final class AgentKontrol extends QuartzJobBean {
 							dataMap = (LinkedTreeMap<String, Object>) list.get(0);
 							if (dataMap != null) {
 								setMailList("toAdres", mailStrList, mailObject.getToList(), dataMap);
-								setMailList("ccAdres", mailStrList, mailObject.getCcList(), dataMap);
+								// setMailList("ccAdres", mailStrList, mailObject.getCcList(), dataMap);
 								if (PdksUtil.isSistemDestekVar())
 									setMailList("bccAdres", mailStrList, mailObject.getBccList(), dataMap);
 							}
