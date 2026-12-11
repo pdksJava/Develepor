@@ -303,6 +303,14 @@
 									</f:facet>
 									<h:outputText value="#{calismaModeli.arge.aciklama}" />
 								</rich:column>
+								<rich:column rendered="#{calismaModeliHome.argeGoster}">
+									<f:facet name="header">
+										<h:outputText value="Arge Fazla Mesai Göster" />
+									</f:facet>
+									<ui:fragment rendered="#{calismaModeli.arge!=null}">
+										<h:outputText value="#{calismaModeli.argeMesaiGoster}" />
+									</ui:fragment>
+								</rich:column>
 								<rich:column rendered="#{calismaModeliHome.yoneticiGuncelleGoster}">
 									<f:facet name="header">
 										<h:outputText value="Yönetici Günceller" />
@@ -692,18 +700,28 @@
 
 							</h:selectBooleanCheckbox>
 						</s:decorate>
-						<s:decorate template="/layout/edit.xhtml" id="argeSecim" rendered="#{not empty calismaModeliHome.argeTipiList}">
-							<ui:define name="label">Arge</ui:define>
+						<c:if test="#{not empty calismaModeliHome.argeTipiList}">
+							<s:decorate template="/layout/edit.xhtml" id="argeSecim">
+								<ui:define name="label">Arge</ui:define>
 
-							<h:selectOneMenu value="#{calismaModeliHome.calismaModeli.argeId}">
-								<f:selectItem itemLabel="Lütfen seçiniz" />
-								<f:selectItems value="#{calismaModeliHome.argeTipiList}" />
-								<a4j:support event="onchange" reRender="argeSecim" action="#{ortakIslemler.emtpyAjaxFunction()}" status="ajaxStatus" ajaxSingle="true" />
+								<h:selectOneMenu value="#{calismaModeliHome.calismaModeli.argeId}">
+									<f:selectItem itemLabel="Lütfen seçiniz" />
+									<f:selectItems value="#{calismaModeliHome.argeTipiList}" />
+									<a4j:support event="onchange" reRender="argeSecim,argeMesaiGoster" action="#{ortakIslemler.emtpyAjaxFunction()}" status="ajaxStatus"
+										ajaxSingle="true" />
+ 								</h:selectOneMenu>
+ 							</s:decorate>
+							<s:decorate template="/layout/edit.xhtml" id="argeMesaiGoster">
+								<ui:define name="label">Arge Fazla Mesai Göster</ui:define>
+								<ui:fragment rendered="#{calismaModeliHome.calismaModeli.argeId!=null}">
+									<h:selectBooleanCheckbox value="#{calismaModeliHome.calismaModeli.argeMesaiGoster}">
+ 									</h:selectBooleanCheckbox>
+								</ui:fragment>
 
-							</h:selectOneMenu>
 
+							</s:decorate>
+						</c:if>
 
-						</s:decorate>
 						<s:decorate template="/layout/edit.xhtml">
 							<ui:define name="label">Yönetici Güncelleyebilir</ui:define>
 							<h:selectBooleanCheckbox value="#{calismaModeliHome.calismaModeli.yoneticiGuncelle}">

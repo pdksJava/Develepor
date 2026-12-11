@@ -589,7 +589,7 @@
 
 
 								</h:panelGrid></TD>
-							<ui:fragment rendered="#{personelHareketHome.islemTipi == 'E' and not empty personelHareketHome.manuelHareketList}">
+							<ui:fragment rendered="#{personelHareketHome.islemTipi == 'E' and not empty personelHareketHome.manuelHareketList and personelHareketHome.argeGiris==false}">
 								<TD valign="top"><SPAN style="font-size: 12px; font-weight: bold;">Özel Hareketler</SPAN><br /> <br /> <h:selectOneRadio
 										value="#{personelHareketHome.hareketSecim}" layout="pageDirection">
 										<f:selectItems value="#{personelHareketHome.manuelHareketList}" />

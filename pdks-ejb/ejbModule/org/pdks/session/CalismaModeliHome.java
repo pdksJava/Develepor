@@ -432,6 +432,8 @@ public class CalismaModeliHome extends EntityHome<CalismaModeli> implements Seri
 					calismaModeli.setGeceHaftaTatilMesaiParcala(Boolean.FALSE);
 				if (calismaModeli.getSirket() != null)
 					calismaModeli.setDepartman(calismaModeli.getSirket().getDepartman());
+				if (calismaModeli.getArgeId() == null)
+					calismaModeli.setArgeMesaiGoster(Boolean.FALSE);
 				pdksEntityController.saveOrUpdate(session, entityManager, calismaModeli);
 				if (calismaModeli.getGenelVardiya() || calismaModeli.isOrtakVardiyadir())
 					kayitliVardiyaList.clear();

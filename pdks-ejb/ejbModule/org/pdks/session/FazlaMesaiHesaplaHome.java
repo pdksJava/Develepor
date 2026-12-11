@@ -2032,7 +2032,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 							CalismaModeli calismaModeli = puantaj.getCalismaModeli();
 							if (!argeGoster)
 								argeGoster = calismaModeli != null && calismaModeli.isArgemi();
-							boolean argeModel = calismaModeli.isArgemi();
+							boolean argeModel = calismaModeli.isArgemi() || calismaModeli.getArgeMesaiGoster();
 							if (calismaModeli != null && calismaModeli.getId() != null)
 								cmMap.put(calismaModeli.getId(), calismaModeli);
 							puantaj.setTrClass(renk ? VardiyaGun.STYLE_CLASS_ODD : VardiyaGun.STYLE_CLASS_EVEN);
@@ -3893,11 +3893,17 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						}
 					}
 				}
-			} else if (seciliCalismaModeli.isArgeManuelGirisi()) {
+			} else if (seciliCalismaModeli.isArgeManuelGirisi() || seciliCalismaModeli.getArgeMesaiGoster()) {
 				dgsSuresi = 0.0d;
 				if (vg.getCalismaSuresi() > 0.0d) {
-					ArrayList<HareketKGS> girisHareketleri = vg.getGirisHareketleri(), cikisHareketleri = vg.getCikisHareketleri();
-					if (girisHareketleri != null && cikisHareketleri != null && cikisHareketleri.size() == girisHareketleri.size()) {
+					ArrayList<HareketKGS> girisHareketleri = vg.getGirisHareketleri() != null && seciliCalismaModeli.getArgeMesaiGoster().booleanValue() == false ? new ArrayList<HareketKGS>(vg.getGirisHareketleri()) : new ArrayList<HareketKGS>();
+					ArrayList<HareketKGS> cikisHareketleri = vg.getCikisHareketleri() != null && seciliCalismaModeli.getArgeMesaiGoster().booleanValue() == false ? new ArrayList<HareketKGS>(vg.getCikisHareketleri()) : new ArrayList<HareketKGS>();
+					if (vg.getArgeGirisHareketleri() != null)
+						girisHareketleri.addAll(vg.getArgeGirisHareketleri());
+					if (vg.getArgeCikisHareketleri() != null)
+						cikisHareketleri.addAll(vg.getArgeCikisHareketleri());
+
+					if (cikisHareketleri.size() == girisHareketleri.size()) {
 						if (cikisHareketleri.size() == 1) {
 							HareketKGS giris = girisHareketleri.get(0), cikis = cikisHareketleri.get(0);
 							if (giris.getKapiKGS().getKapi().isArgeMi() || cikis.getKapiKGS().getKapi().isArgeMi()) {
@@ -3920,7 +3926,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 							}
 							if (toplamArge < vg.getCalismaSuresi()) {
 								dgsSuresi = toplamArge;
-								vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
+								if (seciliCalismaModeli.getArgeMesaiGoster() == false)
+									vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
 							} else {
 								dgsSuresi = vg.getCalismaSuresi();
 								vg.setCalismaSuresi(0.0d);
@@ -4737,7 +4744,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 		Double sabahAksamCikisSaatSayisi = (Double) paramsMap.get("sabahAksamCikisSaatSayisi");
 		Double resmiTatilSuresi = (Double) paramsMap.get("resmiTatilSuresi");
 		Double haftaCalismaSuresi = (Double) paramsMap.get("haftaCalismaSuresi");
-
+		String vardiyaPlanKey = vGun.getPlanKey();
 		if (bugun == null)
 			bugun = PdksUtil.getDate(new Date());
 		Vardiya islemVardiya = vGun.getIslemVardiya();
@@ -4943,7 +4950,6 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			Personel personel = vGun.getPersonel();
 			vGun.setAksamVardiyaSaatSayisi(0d);
 			vGun.setLinkAdresler(null);
-			String vardiyaPlanKey = vGun.getPlanKey();
 
 			if (planOnayDurum == false)
 				vardiyaPlaniGetir(vGun, vardiyaPlanKey);
@@ -5364,6 +5370,23 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
+		if (denklestirmeAyDurum && vGun.getArgeHareketler() != null) {
+			int girisAdet = vGun.getArgeGirisHareketleri() != null ? vGun.getArgeGirisHareketleri().size() : 0;
+			int cikisAdet = vGun.getArgeCikisHareketleri() != null ? vGun.getArgeCikisHareketleri().size() : 0;
+			boolean hareketHatali = girisAdet != cikisAdet;
+			if (hareketHatali == false) {
+				Kapi kapi = vGun.getArgeHareketler().get(0).getKapiKGS().getKapi();
+				hareketHatali = kapi == null || kapi.isCikisKapi();
+			}
+
+			if (hareketHatali) {
+				vGun.setHareketHatali(hareketHatali);
+				kapiArgeGirisGetir(vGun, vardiyaPlanKey);
+				vGun.setFazlaMesaiOnayla(null);
+				// logger.debug(key1);
+			}
+
+		}
 		paramsMap.put("fazlaMesaiHesapla", fazlaMesaiHesapla);
 		paramsMap.put("aksamVardiyaSayisi", aksamVardiyaSayisi);
 		paramsMap.put("aksamVardiyaSaatSayisi", aksamVardiyaSaatSayisi);
@@ -5699,6 +5722,19 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			}
 		}
 		return onayliDurum;
+	}
+
+	/**
+	 * @param vardiyaGun
+	 * @param vardiyaPlanKey
+	 */
+	private void kapiArgeGirisGetir(VardiyaGun vardiyaGun, String vardiyaPlanKey) {
+		if (denklestirmeAyDurum && planOnayDurum && personelHareketDurum) {
+			String str = PdksUtil.getDecodeStringByBase64(vardiyaPlanKey) + "&arge=1";
+			String planKey = PdksUtil.getEncodeStringByBase64(str);
+			String link = "<a href='http://" + adres + "/personelHareket?planKey=" + planKey + "&arge=1'>ARGE " + personelHareketStr + "</a>";
+			vardiyaGun.addLinkAdresler(link);
+		}
 	}
 
 	/**

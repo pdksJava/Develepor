@@ -71,6 +71,7 @@ public class VardiyaGun extends BaseObject {
 	private VardiyaGorev vardiyaGorev;
 	private VardiyaSaat vardiyaSaat, vardiyaSaatDB;
 	private ArrayList<HareketKGS> hareketler, gecerliHareketler, girisHareketleri, cikisHareketleri, yemekHareketleri, gecersizHareketler, sonrakiGunHareketler;
+	private ArrayList<HareketKGS> argeHareketler, argeGirisHareketleri, argeCikisHareketleri;
 	private ArrayList<PersonelIzin> izinler;
 	private List<PersonelFazlaMesai> fazlaMesailer, hataliFazlaMesailer;
 	private ArrayList<Vardiya> vardiyalar;
@@ -466,10 +467,20 @@ public class VardiyaGun extends BaseObject {
 
 		return calismaSuresi;
 	}
+	@Transient
+	public double getCalismaARGESuresi() {
+		if (calismaSuresi > 0) {
+	//		calismaSuresi = PdksUtil.setSureDoubleTypeRounded(calismaSuresi, yarimYuvarla);
+			if (this.getVardiyaDateStr().endsWith("0810"))
+				logger.debug("getCalismaSuresi " + calismaSuresi);
+		}
+
+		return calismaSuresi;
+	}
 
 	public void setCalismaSuresi(double value) {
 
-		if (this.getVardiyaDateStr().endsWith("1116"))
+		if (this.getVardiyaDateStr().endsWith("1201"))
 			if (value != 0.0d) {
 				logger.debug("setCalismaSuresi " + value);
 			}
@@ -571,7 +582,7 @@ public class VardiyaGun extends BaseObject {
 			Date tarihHareket = PdksUtil.getDate(PdksUtil.tariheGunEkleCikar(hareket.getZaman(), -1)), sonCalismaTarihi = PdksUtil.getDate(hareket.getPersonel().getPdksPersonel().getSskCikisTarihi());
 			devam = PdksUtil.tarihKarsilastirNumeric(sonCalismaTarihi, tarihHareket) != -1;
 			if (calismaModeli != null && hareket.getKapiKGS() != null && hareket.getKapiKGS().getKapi().isArgeMi()) {
-				if (calismaModeli.isArgeKartGirisi())
+				if (calismaModeli.isArgeKartGirisi() && calismaModeli.isArgeMesaiGostersin() == false)
 					devam = false;
 			}
 			// !tarihHareket.after(hareket.getPersonel().getPdksPersonel().getSonCalismaTarihi());
@@ -649,128 +660,252 @@ public class VardiyaGun extends BaseObject {
 			logger.error("PDKS hata out : " + e.getMessage());
 			kapi = null;
 		}
-		boolean durum = Boolean.TRUE;
+		boolean durum = Boolean.TRUE, argeAyir = kapi != null && kapi.isArgeMi() && kapi.isArgePuantajEklenir() == false;
+
 		if (hareketDuzelt && vardiyaDateStr.endsWith("0514"))
 			logger.debug(hareket.getId());
 		if (kapi != null && hareket != null && (kapi.isGirisKapi() || kapi.isCikisKapi())) {
 			HareketKGS yeniHareket = (HareketKGS) hareket.clone();
 			yeniHareket.setOrjinalZaman((Date) hareket.getZaman().clone());
-			if (hareketler == null) {
-				hareketler = new ArrayList<HareketKGS>();
-				setHareketHatali(kapi.isCikisKapi());
-			}
-
 			boolean ekle = Boolean.TRUE;
-			KapiSirket kapiSirket = hareket.getKapiView().getKapiKGS() != null ? hareket.getKapiView().getKapiKGS().getKapiSirket() : null;
-
-			if (!hareketler.isEmpty()) {
-				int indexSon = hareketler.size() - 1;
-				HareketKGS oncekiHareket = hareketler.get(indexSon);
-				Double fark = PdksUtil.getDakikaFarki(hareket.getZaman(), oncekiHareket.getZaman());
-				if (kapi.isGirisKapi()) {
-					if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
-						if (fark < beklemeSuresi) {
-							boolean duzelt = false;
-							KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
-							if (oncekiKapiSirket != null && kapiSirket != null) {
-								duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || hareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
-							} else
-								duzelt = true;
-
-							if (duzelt) {
-								// String pattern = PdksUtil.getDateTimeLongFormat();
-								// logger.info(hareket.getId() + " " + PdksUtil.convertToDateString(hareket.getOrjinalZaman(), pattern) + "\n" + oncekiHareket.getId() + " " + PdksUtil.convertToDateString(oncekiHareket.getOrjinalZaman(), pattern));
-								hareket.setMukerrerHareket(oncekiHareket);
-								oncekiHareket.setMukerrerHareket(hareket);
-								if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
-									addGecersizHareketler(hareket);
-							}
-							ekle = Boolean.FALSE;
-						}
-					}
-
-				} else if (oncekiHareket.getKapiView().getKapi().isCikisKapi()) {
-					if (fark < beklemeSuresi) {
-						ekle = Boolean.FALSE;
-						KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
-
-						boolean duzelt = false;
-						if (oncekiKapiSirket != null && kapiSirket != null) {
-							duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || yeniHareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
-						} else
-							duzelt = true;
-						if (duzelt) {
-							if (hareketDuzelt) {
-								if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
-									yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
-								else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
-									yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
-
-							}
-							indexSon = cikisHareketleri.size() - 1;
-							cikisHareketleri.set(indexSon, yeniHareket);
-							indexSon = hareketler.size() - 1;
-							oncekiHareket.setMukerrerHareket(hareket);
-							hareket.setMukerrerHareket(oncekiHareket);
-							if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
-								addGecersizHareketler(oncekiHareket);
-							hareketler.set(indexSon, yeniHareket);
-						}
-
-					} else {
-						// hareket.setDurum(HareketKGS.DURUM_BLOKE);
-
-					}
-
+			if (argeAyir == false) {
+				if (hareketler == null) {
+					hareketler = new ArrayList<HareketKGS>();
+					setHareketHatali(kapi.isCikisKapi());
 				}
+			} else {
+				if (argeHareketler == null)
+					argeHareketler = new ArrayList<HareketKGS>();
 
 			}
-			if (ekle) {
 
-				if (!hareketHatali && !hareketler.isEmpty()) {
-					HareketKGS sonHareket = hareketler.get(hareketler.size() - 1);
-					boolean hh = sonHareket.getKapiView().getKapi().getTipi().getKodu().equals(kapi.getTipi().getKodu());
-					if (hh) {
-						logger.debug(getVardiyaKeyStr() + " " + hareket.getId() + " " + hareket.getZaman());
-					}
-					setHareketHatali(hh);
-				}
-				hareketler.add(hareket);
-				if (hareketDuzelt) {
+			KapiSirket kapiSirket = hareket.getKapiView().getKapiKGS() != null ? hareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+			if (argeAyir == false) {
+				if (!hareketler.isEmpty()) {
+					int indexSon = hareketler.size() - 1;
+					HareketKGS oncekiHareket = hareketler.get(indexSon);
+					Double fark = PdksUtil.getDakikaFarki(hareket.getZaman(), oncekiHareket.getZaman());
+					Kapi oncekiKapi = oncekiHareket.getKapiKGS().getKapi();
+					if (oncekiKapi.isArgeMi() == false) {
 
-					if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
-						yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
-					else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
-						yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
+						if (kapi.isGirisKapi()) {
+							if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
+								if (fark < beklemeSuresi) {
+									boolean duzelt = false;
+									KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+									if (oncekiKapiSirket != null && kapiSirket != null) {
+										duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || hareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+									} else
+										duzelt = true;
 
-					if (izinler != null) {
-						for (Iterator iterator = izinler.iterator(); iterator.hasNext();) {
-							PersonelIzin izin = (PersonelIzin) iterator.next();
-							if (izin.getBaslangicZamani().getTime() <= yeniHareket.getZaman().getTime() && izin.getBitisZamani().getTime() >= yeniHareket.getZaman().getTime()) {
-								if (yeniHareket.getKapiView().getKapi().isGirisKapi())
-									yeniHareket.setZaman(izin.getBitisZamani());
-								else if (yeniHareket.getKapiView().getKapi().isCikisKapi())
-									yeniHareket.setZaman(izin.getBaslangicZamani());
+									if (duzelt) {
+										// String pattern = PdksUtil.getDateTimeLongFormat();
+										// logger.info(hareket.getId() + " " + PdksUtil.convertToDateString(hareket.getOrjinalZaman(), pattern) + "\n" + oncekiHareket.getId() + " " + PdksUtil.convertToDateString(oncekiHareket.getOrjinalZaman(), pattern));
+										hareket.setMukerrerHareket(oncekiHareket);
+										oncekiHareket.setMukerrerHareket(hareket);
+										if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
+											addGecersizHareketler(hareket);
+									}
+									ekle = Boolean.FALSE;
+								}
 							}
 
+						} else if (oncekiHareket.getKapiView().getKapi().isCikisKapi()) {
+							if (fark < beklemeSuresi) {
+								ekle = Boolean.FALSE;
+								KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+
+								boolean duzelt = false;
+								if (oncekiKapiSirket != null && kapiSirket != null) {
+									duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || yeniHareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+								} else
+									duzelt = true;
+								if (duzelt) {
+									if (hareketDuzelt) {
+										if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
+											yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
+										else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
+											yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
+
+									}
+									indexSon = cikisHareketleri.size() - 1;
+									cikisHareketleri.set(indexSon, yeniHareket);
+									indexSon = hareketler.size() - 1;
+									oncekiHareket.setMukerrerHareket(hareket);
+									hareket.setMukerrerHareket(oncekiHareket);
+									if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
+										addGecersizHareketler(oncekiHareket);
+									hareketler.set(indexSon, yeniHareket);
+								}
+
+							} else {
+								// hareket.setDurum(HareketKGS.DURUM_BLOKE);
+
+							}
 						}
 					}
 
 				}
-				if (yeniHareket.getKapiView().getKapi().isGirisKapi()) {
-					if (girisHareketleri == null)
-						girisHareketleri = new ArrayList<HareketKGS>();
-					if (girisHareketleri.isEmpty())
-						ilkGiris = yeniHareket;
-					girisHareketleri.add(yeniHareket);
+			} else {
+				if (!argeHareketler.isEmpty()) {
+					int indexSon = argeHareketler.size() - 1;
+					HareketKGS oncekiHareket = argeHareketler.get(indexSon);
+					Double fark = PdksUtil.getDakikaFarki(hareket.getZaman(), oncekiHareket.getZaman());
+					Kapi oncekiKapi = oncekiHareket.getKapiKGS().getKapi();
+					if (oncekiKapi.isArgeMi()) {
 
-				} else if (yeniHareket.getKapiView().getKapi().isCikisKapi()) {
-					if (cikisHareketleri == null)
-						cikisHareketleri = new ArrayList<HareketKGS>();
-					cikisHareketleri.add(yeniHareket);
-					sonCikis = yeniHareket;
+						if (kapi.isGirisKapi()) {
+							if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
+								if (fark < beklemeSuresi) {
+									boolean duzelt = false;
+									KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+									if (oncekiKapiSirket != null && kapiSirket != null) {
+										duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || hareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+									} else
+										duzelt = true;
+
+									if (duzelt) {
+										// String pattern = PdksUtil.getDateTimeLongFormat();
+										// logger.info(hareket.getId() + " " + PdksUtil.convertToDateString(hareket.getOrjinalZaman(), pattern) + "\n" + oncekiHareket.getId() + " " + PdksUtil.convertToDateString(oncekiHareket.getOrjinalZaman(), pattern));
+										hareket.setMukerrerHareket(oncekiHareket);
+										oncekiHareket.setMukerrerHareket(hareket);
+										if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
+											addGecersizHareketler(hareket);
+									}
+									ekle = Boolean.FALSE;
+								}
+							}
+
+						} else if (oncekiHareket.getKapiView().getKapi().isCikisKapi()) {
+							if (fark < beklemeSuresi) {
+								ekle = Boolean.FALSE;
+								KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+
+								boolean duzelt = false;
+								if (oncekiKapiSirket != null && kapiSirket != null) {
+									duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || yeniHareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+								} else
+									duzelt = true;
+								if (duzelt) {
+									if (hareketDuzelt) {
+										if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
+											yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
+										else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
+											yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
+
+									}
+									indexSon = argeCikisHareketleri.size() - 1;
+									argeCikisHareketleri.set(indexSon, yeniHareket);
+									indexSon = argeHareketler.size() - 1;
+									oncekiHareket.setMukerrerHareket(hareket);
+									hareket.setMukerrerHareket(oncekiHareket);
+									if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
+										addGecersizHareketler(oncekiHareket);
+									argeHareketler.set(indexSon, yeniHareket);
+								}
+
+							} else {
+								// hareket.setDurum(HareketKGS.DURUM_BLOKE);
+
+							}
+						}
+					}
+
 				}
+			}
 
+			if (ekle) {
+				if (argeAyir == false) {
+					if (!hareketHatali && !hareketler.isEmpty()) {
+						HareketKGS sonHareket = hareketler.get(hareketler.size() - 1);
+						boolean hh = sonHareket.getKapiView().getKapi().getTipi().getKodu().equals(kapi.getTipi().getKodu());
+						if (hh) {
+							logger.debug(getVardiyaKeyStr() + " " + hareket.getId() + " " + hareket.getZaman());
+						}
+						setHareketHatali(hh);
+					}
+					hareketler.add(hareket);
+					if (hareketDuzelt) {
+
+						if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
+							yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
+						else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
+							yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
+
+						if (izinler != null) {
+							for (Iterator iterator = izinler.iterator(); iterator.hasNext();) {
+								PersonelIzin izin = (PersonelIzin) iterator.next();
+								if (izin.getBaslangicZamani().getTime() <= yeniHareket.getZaman().getTime() && izin.getBitisZamani().getTime() >= yeniHareket.getZaman().getTime()) {
+									if (yeniHareket.getKapiView().getKapi().isGirisKapi())
+										yeniHareket.setZaman(izin.getBitisZamani());
+									else if (yeniHareket.getKapiView().getKapi().isCikisKapi())
+										yeniHareket.setZaman(izin.getBaslangicZamani());
+								}
+
+							}
+						}
+
+					}
+					if (yeniHareket.getKapiView().getKapi().isGirisKapi()) {
+						if (girisHareketleri == null)
+							girisHareketleri = new ArrayList<HareketKGS>();
+						if (girisHareketleri.isEmpty())
+							ilkGiris = yeniHareket;
+						girisHareketleri.add(yeniHareket);
+
+					} else if (yeniHareket.getKapiView().getKapi().isCikisKapi()) {
+						if (cikisHareketleri == null)
+							cikisHareketleri = new ArrayList<HareketKGS>();
+						cikisHareketleri.add(yeniHareket);
+						sonCikis = yeniHareket;
+					}
+
+				} else {
+					if (!hareketHatali && !argeHareketler.isEmpty()) {
+						HareketKGS sonHareket = argeHareketler.get(argeHareketler.size() - 1);
+						boolean hh = sonHareket.getKapiView().getKapi().getTipi().getKodu().equals(kapi.getTipi().getKodu());
+						if (hh) {
+							logger.debug(getVardiyaKeyStr() + " " + hareket.getId() + " " + hareket.getZaman());
+						}
+						setHareketHatali(hh);
+					}
+					argeHareketler.add(hareket);
+					if (hareketDuzelt) {
+
+						if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
+							yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
+						else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
+							yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
+
+						if (izinler != null) {
+							for (Iterator iterator = izinler.iterator(); iterator.hasNext();) {
+								PersonelIzin izin = (PersonelIzin) iterator.next();
+								if (izin.getBaslangicZamani().getTime() <= yeniHareket.getZaman().getTime() && izin.getBitisZamani().getTime() >= yeniHareket.getZaman().getTime()) {
+									if (yeniHareket.getKapiView().getKapi().isGirisKapi())
+										yeniHareket.setZaman(izin.getBitisZamani());
+									else if (yeniHareket.getKapiView().getKapi().isCikisKapi())
+										yeniHareket.setZaman(izin.getBaslangicZamani());
+								}
+
+							}
+						}
+
+					}
+					if (yeniHareket.getKapiView().getKapi().isGirisKapi()) {
+						if (argeGirisHareketleri == null)
+							argeGirisHareketleri = new ArrayList<HareketKGS>();
+						if (argeGirisHareketleri.isEmpty())
+							ilkGiris = yeniHareket;
+						argeGirisHareketleri.add(yeniHareket);
+
+					} else if (yeniHareket.getKapiView().getKapi().isCikisKapi()) {
+						if (argeCikisHareketleri == null)
+							argeCikisHareketleri = new ArrayList<HareketKGS>();
+						argeCikisHareketleri.add(yeniHareket);
+						sonCikis = yeniHareket;
+					}
+
+				}
 			}
 
 		}
@@ -2897,6 +3032,33 @@ public class VardiyaGun extends BaseObject {
 
 	public void setAyinIlkGunu(Boolean ayinIlkGunu) {
 		this.ayinIlkGunu = ayinIlkGunu;
+	}
+
+	@Transient
+	public ArrayList<HareketKGS> getArgeHareketler() {
+		return argeHareketler;
+	}
+
+	public void setArgeHareketler(ArrayList<HareketKGS> argeHareketler) {
+		this.argeHareketler = argeHareketler;
+	}
+
+	@Transient
+	public ArrayList<HareketKGS> getArgeGirisHareketleri() {
+		return argeGirisHareketleri;
+	}
+
+	public void setArgeGirisHareketleri(ArrayList<HareketKGS> argeGirisHareketleri) {
+		this.argeGirisHareketleri = argeGirisHareketleri;
+	}
+
+	@Transient
+	public ArrayList<HareketKGS> getArgeCikisHareketleri() {
+		return argeCikisHareketleri;
+	}
+
+	public void setArgeCikisHareketleri(ArrayList<HareketKGS> argeCikisHareketleri) {
+		this.argeCikisHareketleri = argeCikisHareketleri;
 	}
 
 	public void entityRefresh() {

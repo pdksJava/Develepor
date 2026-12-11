@@ -169,51 +169,57 @@
 				<h:panelGrid columns="1">
 					<a4j:outputPanel ajaxRendered="true">
 						<h:messages id="messages" styleClass="message" errorClass="errormsg" infoClass="infomsg" warnClass="warnmsg" />
-						<h:panelGrid columns="1">
-							<s:decorate template="/layout/edit.xhtml" rendered="#{kapiHome.kgsGuncelle == false}">
-								<ui:define name="label">PDKS Kapı Adı</ui:define>
-								<h:outputText value="#{kapiHome.instance.kapiKGS.aciklamaKGS}" />
-							</s:decorate>
-
-							<s:decorate template="/layout/edit.xhtml" rendered="#{kapiHome.kgsGuncelle}">
-								<ui:define name="label">KGS Kapı Adı</ui:define>
-								<h:selectOneMenu id="toComp" value="#{kapiHome.instance.kapiKGS}" required="true" requiredMessage="PDKS kapı seçiniz">
-									<s:selectItems var="comp" value="#{kapiHome.tanimsizKapiList}" label="#{comp.aciklamaKGS}" noSelectionLabel="Lütfen seçiniz" />
-									<s:convertEntity />
-								</h:selectOneMenu>
-							</s:decorate>
-
-							<s:decorate template="/layout/edit.xhtml">
-								<ui:define name="label">PDKS Açıklama</ui:define>
-								<h:inputText required="true" value="#{kapiHome.instance.aciklama}" size="35" requiredMessage="Kapı adı giriniz" />
-							</s:decorate>
-							<s:decorate template="/layout/edit.xhtml">
-								<ui:define name="label">PDKS Tipi</ui:define>
-								<h:selectOneMenu value="#{kapiHome.instance.tipi}" required="true" requiredMessage="PDKS tipi seçiniz">
-									<s:selectItems var="comp" value="#{kapiHome.kapiTipiList}" label="#{comp.aciklama}" noSelectionLabel="Lütfen seçiniz" />
-									<s:convertEntity />
-								</h:selectOneMenu>
-							</s:decorate>
-
-							<s:decorate template="/layout/edit.xhtml">
-								<ui:define name="label">PDKS</ui:define>
-								<h:selectBooleanCheckbox value="#{kapiHome.instance.pdks}" />
-							</s:decorate>
-							<s:decorate template="/layout/edit.xhtml">
-								<ui:define name="label">ARGE</ui:define>
-								<h:selectBooleanCheckbox value="#{kapiHome.instance.arge}" />
-							</s:decorate>
-							<s:decorate template="/layout/edit.xhtml" rendered="#{kapiHome.instance.arge}">
-								<ui:define name="label">ARGE Puantaj Ekle</ui:define>
-								<h:selectBooleanCheckbox value="#{kapiHome.instance.argeSaatEkle}" />
-							</s:decorate>
-							<s:decorate template="/layout/edit.xhtml">
-								<ui:define name="label">Aktif</ui:define>
-								<h:selectBooleanCheckbox value="#{kapiHome.instance.durum}" />
-							</s:decorate>
-						</h:panelGrid>
-
 					</a4j:outputPanel>
+					<h:panelGrid columns="1" id="anaForm">
+						<s:decorate template="/layout/edit.xhtml" rendered="#{kapiHome.kgsGuncelle == false}">
+							<ui:define name="label">PDKS Kapı Adı</ui:define>
+							<h:outputText value="#{kapiHome.instance.kapiKGS.aciklamaKGS}" />
+						</s:decorate>
+
+						<s:decorate template="/layout/edit.xhtml" rendered="#{kapiHome.kgsGuncelle}">
+							<ui:define name="label">KGS Kapı Adı</ui:define>
+							<h:selectOneMenu id="toComp" value="#{kapiHome.instance.kapiKGS}" required="true" requiredMessage="PDKS kapı seçiniz">
+								<s:selectItems var="comp" value="#{kapiHome.tanimsizKapiList}" label="#{comp.aciklamaKGS}" noSelectionLabel="Lütfen seçiniz" />
+								<s:convertEntity />
+							</h:selectOneMenu>
+						</s:decorate>
+
+						<s:decorate template="/layout/edit.xhtml" id="aciklama">
+							<ui:define name="label">PDKS Açıklama</ui:define>
+							<h:inputText required="true" value="#{kapiHome.instance.aciklama}" size="35" requiredMessage="Kapı adı giriniz">
+							<a4j:support event="onchange" status="ajaxStatus" ajaxSingle="true" reRender="aciklama" action="#{ortakIslemler.emtpyAjaxFunction()}" />
+							</h:inputText>
+						</s:decorate>
+						<s:decorate template="/layout/edit.xhtml">
+							<ui:define name="label">PDKS Tipi</ui:define>
+							<h:selectOneMenu value="#{kapiHome.instance.tipi}" required="true" requiredMessage="PDKS tipi seçiniz">
+								<s:selectItems var="comp" value="#{kapiHome.kapiTipiList}" label="#{comp.aciklama}" noSelectionLabel="Lütfen seçiniz" />
+								<s:convertEntity />
+							</h:selectOneMenu>
+						</s:decorate>
+
+						<s:decorate template="/layout/edit.xhtml">
+							<ui:define name="label">PDKS</ui:define>
+							<h:selectBooleanCheckbox value="#{kapiHome.instance.pdks}" />
+						</s:decorate>
+						<s:decorate template="/layout/edit.xhtml">
+							<ui:define name="label">ARGE</ui:define>
+							<h:selectBooleanCheckbox value="#{kapiHome.instance.arge}">
+								<a4j:support event="onclick" status="ajaxStatus" ajaxSingle="true" reRender="anaForm" action="#{ortakIslemler.emtpyAjaxFunction()}" />
+
+							</h:selectBooleanCheckbox>
+						</s:decorate>
+						<s:decorate template="/layout/edit.xhtml" rendered="#{kapiHome.instance.arge}">
+							<ui:define name="label">ARGE Puantaj Ekle</ui:define>
+							<h:selectBooleanCheckbox value="#{kapiHome.instance.argeSaatEkle}" />
+						</s:decorate>
+						<s:decorate template="/layout/edit.xhtml">
+							<ui:define name="label">Aktif</ui:define>
+							<h:selectBooleanCheckbox value="#{kapiHome.instance.durum}" />
+						</s:decorate>
+					</h:panelGrid>
+
+
 					<!--  -->
 
 					<a4j:commandButton status="ajaxStatus" value="Kaydet" action="#{kapiHome.save}" reRender="kapiTable,kapiEkle"

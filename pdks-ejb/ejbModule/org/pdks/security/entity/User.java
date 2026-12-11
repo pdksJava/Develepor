@@ -654,6 +654,21 @@ public class User extends BasePDKSObject implements Serializable, Cloneable {
 
 		return str;
 	}
+	@Transient
+	public String sayiARGEFormatliGoster(Object value) {
+		String str = null;
+		try {
+			if (value != null)
+				str = PdksUtil.numericARGEValueFormatStr(value, null);
+		} catch (Exception e) {
+			logger.error("PDKS hata in : \n");
+			e.printStackTrace();
+			logger.error("PDKS hata out : " + e.getMessage());
+			str = null;
+		}
+
+		return str;
+	}
 
 	@Transient
 	public List<Personel> getYetkiliPersoneller() {

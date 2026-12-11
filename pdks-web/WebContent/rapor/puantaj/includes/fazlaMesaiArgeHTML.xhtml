@@ -13,36 +13,47 @@
 			<table class="rich-table">
 				<thead class="rich-table-thead">
 					<tr class="rich-table-subheader">
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"  style="text-align: center; width: 30px;color: white; background-color: #43A8CD;"><h:outputText
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+							style="text-align: center; width: 30px; color: white; background-color: #43A8CD;"><h:outputText
 								value="#{ortakIslemler.personelNoAciklama()}" /></th>
 						<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.kimlikGoster}">
-							<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="text-align: center; width: 30px;color: white; background-color: #43A8CD;"><h:outputText value="#{ortakIslemler.kimlikNoAciklama()}" /></th>
+							<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								style="text-align: center; width: 30px; color: white; background-color: #43A8CD;"><h:outputText
+									value="#{ortakIslemler.kimlikNoAciklama()}" /></th>
 						</ui:fragment>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="width: 60px; width: autostretch; white-space: nowrap;color: white; background-color: #43A8CD;"><h:outputText
-								value="Adı Soyadı" /></th>
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+							style="width: 60px; width: autostretch; white-space: nowrap; color: white; background-color: #43A8CD;"><h:outputText value="Adı Soyadı" /></th>
 						<c:if test="#{fazlaMesaiArgeRaporHome.tesisId==null and fazlaMesaiArgeRaporHome.tesisList.size() gt 1}">
-							<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="width: 60px; width: autostretch; white-space: nowrap;color: white; background-color: #43A8CD;"><h:outputText
+							<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								style="width: 60px; width: autostretch; white-space: nowrap; color: white; background-color: #43A8CD;"><h:outputText
 									value="#{ortakIslemler.tesisAciklama()}" /></th>
 
 						</c:if>
 						<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.seciliEkSaha3Id == null}">
-							<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="width: 60px; width: autostretch; white-space: nowrap;color: white; background-color: #43A8CD;"><h:outputText
+							<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								style="width: 60px; width: autostretch; white-space: nowrap; color: white; background-color: #43A8CD;"><h:outputText
 									value="#{fazlaMesaiArgeRaporHome.bolumAciklama}" /></th>
 						</ui:fragment>
-						 
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="width: 60px; width: autostretch; white-space: nowrap;color: white; background-color: #43A8CD;"><h:outputText
+
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+							style="width: 60px; width: autostretch; white-space: nowrap; color: white; background-color: #43A8CD;"><h:outputText
 								value="#{ortakIslemler.yoneticiAciklama()}" /></th>
 						<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.sirketGoster}">
-							<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="width: 60px; width: autostretch; white-space: nowrap;color: white; background-color: #43A8CD;"><h:outputText
+							<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								style="width: 60px; width: autostretch; white-space: nowrap; color: white; background-color: #43A8CD;"><h:outputText
 									value="#{ortakIslemler.sirketAciklama()}" /></th>
 						</ui:fragment>
-						 
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"  style="width: 60px; width: autostretch; white-space: nowrap;color: white; background-color: #43A8CD;"><h:outputText value="Görevi" /></th>
-						 
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="text-align: center;color: white; background-color: #43A8CD;"><h:outputText value="İşe Giriş Tarihi" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="text-align: center;color: white; background-color: #43A8CD;"><h:outputText value="İşten Ayrılma Tarihi" /></th>
+
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+							style="width: 60px; width: autostretch; white-space: nowrap; color: white; background-color: #43A8CD;"><h:outputText value="Görevi" /></th>
+
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+							style="text-align: center; color: white; background-color: #43A8CD;"><h:outputText value="İşe Giriş Tarihi" /></th>
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+							style="text-align: center; color: white; background-color: #43A8CD;"><h:outputText value="İşten Ayrılma Tarihi" /></th>
 						<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.modelGoster}">
-							<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}" style="width: 40px; width: autostretch; white-space: nowrap;color: white; background-color: #43A8CD;"><h:outputText
+							<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								style="width: 40px; width: autostretch; white-space: nowrap; color: white; background-color: #43A8CD;"><h:outputText
 									value="#{ortakIslemler.calismaModeliAciklama()}" /></th>
 						</ui:fragment>
 
@@ -56,7 +67,7 @@
 											<DIV id="tatil#{vg.vardiyaDateStr}" style="font-size: 12px;">
 
 												<h:outputText value="#{authenticatedUser.getTarihFormatla(vg.vardiyaDate, 'd MMMMM yyyy EEEEE ')}" />
-											
+
 
 
 
@@ -71,61 +82,61 @@
 
 
 								</c:forEach>
-								<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 									style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: yellow;"><h:outputText
 										value="SGK Toplam Saat" /></th>
-								<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 									style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: yellow;"><h:outputText
 										value="Kusüratlı Arge Gün" /></th>
-								<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 									style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: yellow;"><h:outputText
 										value="Arge Gün" /></th>
 								<ui:fragment rendered="#{hafta.resmiTatilVar}">
-									<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+									<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 										style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: yellow;"><h:outputText
 											value="Resmi Tatil" /></th>
 								</ui:fragment>
-								<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 									style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: yellow;"><h:outputText
 										value="Hafta Tatil" /></th>
-								<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 									style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: yellow;"><h:outputText
 										value="Arge Toplamı" /></th>
-								<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+								<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 									style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: yellow;"><h:outputText
 										value="Dgs" /></th>
 							</c:forEach>
 						</c:if>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; background-color: #F1A983;"><h:outputText
 								value="Toplam Çalışma Saati" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; background-color: #F1A983;"><h:outputText
 								value="Toplam Küsüratli Arge Gün" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; background-color: #F1A983;"><h:outputText
 								value="Toplam Arge Gün" /></th>
 						<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.resmiTatilVar}">
-							<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+							<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 								style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; background-color: #F1A983;"><h:outputText
 									value="Toplam Resmi Tatil" /></th>
 						</ui:fragment>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; background-color: #F1A983;"><h:outputText
 								value="Toplam Hafta Tatil" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; background-color: #F1A983;"><h:outputText
 								value="Toplam Arge" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; background-color: #F1A983;"><h:outputText
 								value="Toplam Dgs" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: #F1A983;"><h:outputText
 								value="Arge Gün" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: #F1A983;"><h:outputText
 								value="Çalışma Gün" /></th>
-						<th rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
+						<th class="rich-table-subheadercell" rowspan="#{fazlaMesaiArgeRaporHome.rowSpan}"
 							style="white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); padding: 15px; vertical-align: middle; color: red; background-color: #F1A983;"><h:outputText
 								value="Kalan Dgs" /></th>
 
@@ -146,10 +157,10 @@
 				<tbody>
 					<a4j:repeat value="#{fazlaMesaiArgeRaporHome.aylikPuantajList}" var="ap">
 						<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.puantajSec(ap)}"></ui:fragment>
-						<tr>
+						<tr class="rich-table-row #{ap.trClass}">
 
 
-							<td class="#{ap.trClass}" style="text-align: center; width: 30px;"><ui:fragment rendered="#{fazlaMesaiArgeRaporHome.puantajSec(ap)}"></ui:fragment>
+							<td class="rich-table-cell" style="text-align: center; width: 30px;"><ui:fragment rendered="#{fazlaMesaiArgeRaporHome.puantajSec(ap)}"></ui:fragment>
 								<ui:fragment rendered="#{ap.fazlaMesaiHesapla == false}">
 									<SPAN style="color: red"><h:outputText value="#{ap.pdksPersonel.sicilNo}" /> </SPAN>
 								</ui:fragment> <ui:fragment rendered="#{ap.fazlaMesaiHesapla }">
@@ -157,24 +168,24 @@
 
 								</ui:fragment></td>
 							<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.kimlikGoster}">
-								<td class="#{ap.trClass}"><h:outputText value="#{ap.pdksPersonel.personelKGS.kimlikNo}" /></td>
+								<td class="rich-table-cell"><h:outputText value="#{ap.pdksPersonel.personelKGS.kimlikNo}" /></td>
 							</ui:fragment>
-							<td class="#{ap.trClass}" style="width: 60px; width: autostretch; white-space: nowrap;"><SPAN id="perBilgi#{ap.personelDenklestirme.id}">
+							<td class="rich-table-cell" style="width: 60px; width: autostretch; white-space: nowrap;"><SPAN id="perBilgi#{ap.personelDenklestirme.id}">
 									<h:outputText value="#{ap.pdksPersonel.adSoyad}" style="width:autostretch ;white-space: nowrap;" />
 							</SPAN></td>
 							<c:if test="#{fazlaMesaiArgeRaporHome.tesisId==null and fazlaMesaiArgeRaporHome.tesisList.size() gt 1}">
-								<td class="#{ap.trClass}" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{ap.pdksPersonel.tesis!=null}">
 										<h:outputText value="#{ap.pdksPersonel.tesis.aciklama}" />
 									</ui:fragment></td>
 
 							</c:if>
 							<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.seciliEkSaha3Id == null}">
-								<td class="#{ap.trClass}" style="width: 60px; width: autostretch; white-space: nowrap;"><h:outputText
+								<td class="rich-table-cell" style="width: 60px; width: autostretch; white-space: nowrap;"><h:outputText
 										value="#{ap.pdksPersonel.ekSaha3.aciklama}" style="width:autostretch ;white-space: nowrap;" /></td>
 							</ui:fragment>
-							 
-							<td class="#{ap.trClass}" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+
+							<td class="rich-table-cell" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.pdksPersonel.id != null}">
 									<SPAN style="width: autostretch; white-space: nowrap;"> <ui:fragment rendered="#{ap.yonetici != null}">
 											<h:outputText value="#{ap.yonetici.adSoyad}" rendered="#{ap.yonetici.id != null}" />
@@ -196,19 +207,21 @@
 										</ui:fragment></SPAN>
 								</ui:fragment></td>
 							<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.sirketGoster}">
-								<td class="#{ap.trClass}" style="width: 60px; width: autostretch; white-space: nowrap;"><h:outputText
+								<td class="rich-table-cell" style="width: 60px; width: autostretch; white-space: nowrap;"><h:outputText
 										value="#{ap.pdksPersonel.gorevTipi.aciklama}" style="width:autostretch ;white-space: nowrap;" /></td>
 							</ui:fragment>
-							 
-							<td class="#{ap.trClass}" style="width: 60px; width: autostretch; white-space: nowrap;"><h:outputText value="#{ap.pdksPersonel.gorevTipi.aciklama}" /></td>
-							
-							<td class="#{ap.trClass}" style="text-align: center"><h:outputText
+
+							<td class="rich-table-cell" style="width: 60px; width: autostretch; white-space: nowrap;"><h:outputText
+									value="#{ap.pdksPersonel.gorevTipi.aciklama}" /></td>
+
+							<td class="rich-table-cell" style="text-align: center"><h:outputText
 									value="#{authenticatedUser.dateFormatla( ap.pdksPersonel.iseBaslamaTarihi)}" /></td>
-							<td class="#{ap.trClass}" style="text-align: center"><ui:fragment rendered="#{ap.pdksPersonel.id!=null and ap.pdksPersonel.calisiyor == false}">
+							<td class="rich-table-cell" style="text-align: center"><ui:fragment
+									rendered="#{ap.pdksPersonel.id!=null and ap.pdksPersonel.calisiyor == false}">
 									<h:outputText value="#{authenticatedUser.dateFormatla(ap.pdksPersonel.istenAyrilisTarihi)}" />
 								</ui:fragment></td>
 							<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.modelGoster}">
-								<td class="#{ap.trClass}" style="width: 40px; width: autostretch; white-space: nowrap;"><SPAN
+								<td class="rich-table-cell" style="width: 40px; width: autostretch; white-space: nowrap;"><SPAN
 									style="width: autostretch; white-space: nowrap;"> <ui:fragment
 											rendered="#{ap.personelDenklestirme != null and ap.personelDenklestirme.calismaModeliAy != null}">
 
@@ -231,7 +244,7 @@
 								<a4j:repeat value="#{hafta.vardiyaGunler}" var="vgPuantaj">
 									<ui:fragment rendered="#{ap.getVardiyaGun(vgPuantaj) != null }">
 										<ui:fragment rendered="#{ap.vardiyaGun.vardiya == null}">
-											<td colspan="#{fazlaMesaiArgeRaporHome.colSpan}" class="#{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}"
+											<td colspan="#{fazlaMesaiArgeRaporHome.colSpan}" class="rich-table-cell #{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}"
 												style="text-align: center; width: autostretch; white-space: nowrap;"><SPAN style="text-align: center;">-</SPAN> <rich:toolTip
 													for="vardiya#{ap.vardiyaGun.vardiyaKeyStr}">
 													<ui:fragment rendered="#{ap.vardiyaGun.calismayiBirakti}">
@@ -243,24 +256,25 @@
 												</rich:toolTip></td>
 										</ui:fragment>
 										<ui:fragment rendered="#{ap.vardiyaGun.vardiya != null}">
-											<td class="#{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}" style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment>
+											<td class="rich-table-cell #{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}" style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment>
 													<DIV id="vardiya#{ap.vardiyaGun.vardiyaKeyStr}" align="center">
 														<ui:fragment rendered="#{ap.vardiyaGun.durum == false and ap.vardiyaGun.zamanGelmedi == false}">
 															<h:graphicImage value="/img/msgerror.png" style="border:0" reRender="editPanel" height="18" />
 														</ui:fragment>
 
 														<ui:fragment rendered="#{ap.vardiyaGun.durum == true or ap.vardiyaGun.zamanGelmedi}">
-															<ui:fragment rendered="#{ap.vardiyaGun.calismaSuresi>0 and ap.vardiyaGun.izin == null}">
+															<ui:fragment rendered="#{ap.vardiyaGun.calismaARGESuresi>0 and ap.vardiyaGun.izin == null}">
 																<ui:fragment rendered="#{ap.vardiyaGun.calismaNetSuresi gt fazlaMesaiArgeRaporHome.denklestirmeAy.fazlaMesaiMaxSure}">
-																	<SPAN style="color: red; font-size: 9px;"><b><h:outputText
-																				value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaSuresi)}" /></b></SPAN>
+																	<SPAN style="color: red; font-size: 12px;"><b><h:outputText
+																				value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaARGESuresi)}" /></b></SPAN>
 																</ui:fragment>
 																<ui:fragment rendered="#{ap.vardiyaGun.calismaNetSuresi le fazlaMesaiArgeRaporHome.denklestirmeAy.fazlaMesaiMaxSure}">
-																	<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaSuresi)}" />
+																	<SPAN style="font-size: 12px; color: blue;"> <h:outputText
+																			value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaARGESuresi)}" /></SPAN>
 																</ui:fragment>
 
 															</ui:fragment>
-															<ui:fragment rendered="#{ap.vardiyaGun.calismaSuresi == 0 and ap.vardiyaGun.izin == null}">
+															<ui:fragment rendered="#{ap.vardiyaGun.calismaARGESuresi == 0 and ap.vardiyaGun.izin == null}">
 																<ui:fragment rendered="#{ap.vardiyaGun.vardiya.calisma}">
 																	<h:graphicImage value="/img/msgwarn.png" height="18" style="border:0" reRender="editPanel" />
 																</ui:fragment>
@@ -289,7 +303,7 @@
 												</ui:fragment></td>
 
 
-											<td class="#{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}" style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment
+											<td class="rich-table-cell #{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}" style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment
 													rendered="#{ap.vardiyaGun.dgsSuresi gt 0}">
 
 													<ui:fragment rendered="#{ap.vardiyaGun.durum == true or ap.vardiyaGun.hareketler == null}">
@@ -303,78 +317,78 @@
 									</ui:fragment>
 
 								</a4j:repeat>
-								<td class="#{ap.trClass}" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{hafta.kusuratliSGKHaftalikToplamCalismaSaati gt 0}">
 										<h:outputText value="#{authenticatedUser.sayiFormatliGoster(hafta.kusuratliSGKHaftalikToplamCalismaSaati)}" />
 									</ui:fragment></td>
-								<td class="#{ap.trClass}" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{hafta.kusuratliArgeGun gt 0}">
 										<h:outputText value="#{authenticatedUser.sayiFormatliGoster(hafta.kusuratliArgeGun)}" />
 									</ui:fragment></td>
-								<td class="#{ap.trClass}" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{hafta.argeGun gt 0}">
 										<h:outputText value="#{authenticatedUser.sayiFormatliGoster(hafta.argeGun)}" />
 									</ui:fragment></td>
 								<ui:fragment rendered="#{hafta.resmiTatilVar}">
-									<td class="#{ap.trClass}" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
+									<td class="rich-table-cell" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
 											rendered="#{hafta.resmiTatil gt 0}">
 											<h:outputText value="#{authenticatedUser.sayiFormatliGoster(hafta.resmiTatil)}" />
 										</ui:fragment></td>
 
 								</ui:fragment>
-								<td class="#{ap.trClass}" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{hafta.haftaTatil gt 0}">
 										<h:outputText value="#{authenticatedUser.sayiFormatliGoster(hafta.haftaTatil)}" />
 									</ui:fragment></td>
-								<td class="#{ap.trClass}" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{hafta.haftalikArgeToplami gt 0}">
 										<h:outputText value="#{authenticatedUser.sayiFormatliGoster(hafta.haftalikArgeToplami)}" />
 									</ui:fragment></td>
-								<td class="#{ap.trClass}" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" align="center" style="width: 40px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{hafta.dgs gt 0}">
 										<h:outputText value="#{authenticatedUser.sayiFormatliGoster(hafta.dgs)}" />
 									</ui:fragment></td>
 							</a4j:repeat>
 
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.toplamCalismaSaati gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamCalismaSaati)}" />
 								</ui:fragment></td>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.toplamKusuratliArgeGun gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamKusuratliArgeGun)}" />
 								</ui:fragment></td>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.toplamArgeGun gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamArgeGun)}" />
 								</ui:fragment></td>
 							<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.resmiTatilVar}">
-								<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+								<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 										rendered="#{ap.vardiyaPlan.toplamResmiTatil gt 0}">
 										<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamResmiTatil)}" />
 									</ui:fragment></td>
 							</ui:fragment>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.toplamHaftaTatil gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamHaftaTatil)}" />
 								</ui:fragment></td>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.toplamArge gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamArge)}" />
 								</ui:fragment></td>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.toplamDgs gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamDgs)}" />
 								</ui:fragment></td>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.argeGun gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.toplamArge)}" />
 								</ui:fragment></td>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.calismaGun gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.calismaGun)}" />
 								</ui:fragment></td>
-							<td class="#{ap.trClass}" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
+							<td class="rich-table-cell" align="center" style="width: 60px; width: autostretch; white-space: nowrap;"><ui:fragment
 									rendered="#{ap.vardiyaPlan.kalanDgs gt 0}">
 									<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaPlan.kalanDgs)}" />
 								</ui:fragment></td>

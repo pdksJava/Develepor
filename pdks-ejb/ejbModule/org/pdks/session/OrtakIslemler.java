@@ -14929,7 +14929,7 @@ public class OrtakIslemler implements Serializable {
 		parametreMap.clear();
 		sb = new StringBuilder();
 		sb.append("select P.* from " + Kapi.TABLE_NAME + " P " + PdksEntityController.getSelectLOCK() + " ");
-		sb.append(" where P." + Kapi.COLUMN_NAME_PDKS + " = 1");
+		sb.append(" where P." + Kapi.COLUMN_NAME_PDKS + " = 1 or (P." + Kapi.COLUMN_NAME_ARGE + " = 1 and P." + Kapi.COLUMN_NAME_ARGE_SAAT_EKLE + " = 0)");
 		if (session != null)
 			parametreMap.put(PdksEntityController.MAP_KEY_SESSION, session);
 		// sb.append("and P." + Kapi.COLUMN_NAME_KAPI_TIPI + " :t");
@@ -25976,6 +25976,9 @@ public class OrtakIslemler implements Serializable {
 				vardiyaGun.setGirisHareketleri(null);
 				vardiyaGun.setCikisHareketleri(null);
 				vardiyaGun.setGecersizHareketler(null);
+				vardiyaGun.setArgeCikisHareketleri(null);
+				vardiyaGun.setArgeGirisHareketleri(null);
+				vardiyaGun.setArgeHareketler(null);
 				vardiyaGun.setOncekiVardiyaGun(oncekiVardiya);
 				Vardiya sonrakiVardiya = vardiyaGun.getSonrakiVardiya();
 
@@ -26106,6 +26109,9 @@ public class OrtakIslemler implements Serializable {
 								vardiyaGun.setGirisHareketleri(null);
 								vardiyaGun.setCikisHareketleri(null);
 								vardiyaGun.setGecersizHareketler(null);
+								vardiyaGun.setArgeCikisHareketleri(null);
+								vardiyaGun.setArgeGirisHareketleri(null);
+								vardiyaGun.setArgeHareketler(null);
 								for (Iterator iterator2 = hareketList.iterator(); iterator2.hasNext();) {
 									HareketKGS hareket = (HareketKGS) iterator2.next();
 									vardiyaGun.addHareket(hareket, Boolean.TRUE);
@@ -26864,7 +26870,7 @@ public class OrtakIslemler implements Serializable {
 			sb = new StringBuilder();
 			sb.append("select K.* from " + Kapi.TABLE_NAME + " T " + PdksEntityController.getSelectLOCK());
 			sb.append(" inner join " + KapiKGS.TABLE_NAME + " K " + PdksEntityController.getJoinLOCK() + " on K." + KapiKGS.COLUMN_NAME_ID + " = T." + Kapi.COLUMN_NAME_KGS_ID);
-			sb.append(" where T." + Kapi.COLUMN_NAME_PDKS + " = 1 ");
+			sb.append(" where T." + Kapi.COLUMN_NAME_PDKS + " = 1 or (T." + Kapi.COLUMN_NAME_ARGE + " = 1 and T." + Kapi.COLUMN_NAME_ARGE_SAAT_EKLE + " = 0)");
 			if (tipler != null) {
 				sb.append(" and T." + Kapi.COLUMN_NAME_KAPI_TIPI + " :" + fieldName);
 				fields.put(fieldName, tipler);
@@ -27521,7 +27527,8 @@ public class OrtakIslemler implements Serializable {
 		StringBuilder sb = new StringBuilder();
 		sb.append("select V.* from " + KapiKGS.TABLE_NAME + " V " + PdksEntityController.getSelectLOCK() + " ");
 		sb.append(" inner join " + Kapi.TABLE_NAME + " K " + PdksEntityController.getJoinLOCK() + " on K." + Kapi.COLUMN_NAME_KGS_ID + " = V." + VardiyaGun.COLUMN_NAME_ID);
-		sb.append(" and K." + VardiyaGun.COLUMN_NAME_DURUM + " = 1 and K." + Kapi.COLUMN_NAME_PDKS + " = 1");
+		sb.append(" and K." + VardiyaGun.COLUMN_NAME_DURUM + " = 1 ");
+		sb.append(" and (K." + Kapi.COLUMN_NAME_PDKS + " = 1 or (K." + Kapi.COLUMN_NAME_ARGE + " = 1 and K." + Kapi.COLUMN_NAME_ARGE_SAAT_EKLE + " = 0))");
 		sb.append(" where V." + KapiKGS.COLUMN_NAME_DURUM + " = 1 ");
 		if (session != null)
 			parametreMap.put(PdksEntityController.MAP_KEY_SESSION, session);

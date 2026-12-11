@@ -79,6 +79,7 @@ public class CalismaModeli extends BasePDKSObject implements Serializable {
 	public static final String COLUMN_NAME_ARGE = "ARGE";
 	public static final String COLUMN_NAME_GUNLUK_SAAT_KATSAYI = "GUNLUK_SAAT_KATSAYI";
 	public static final String COLUMN_NAME_FAZLA_MESAI_ODE = "FAZLA_MESAI_ODE";
+	public static final String COLUMN_NAME_ARGE_MESAI_GOSTER = "ARGE_MESAI_GOSTER";
 
 	private Sirket sirket;
 	private Tanim tesis;
@@ -92,7 +93,7 @@ public class CalismaModeli extends BasePDKSObject implements Serializable {
 	private Boolean haftaTatilMesaiOde = Boolean.FALSE, geceHaftaTatilMesaiParcala = Boolean.FALSE, geceCalismaOdemeVar = Boolean.FALSE, otomatikFazlaCalismaOnaylansin = Boolean.FALSE;
 	private Boolean ortakVardiya = Boolean.FALSE, fazlaMesaiGoruntulensin = Boolean.TRUE, ilkPlanOnayliDurum = Boolean.FALSE, gunMaxCalismaOdemeDurum = Boolean.TRUE;
 	private Boolean genelModel = Boolean.TRUE, idariModel = Boolean.FALSE, suaDurum = Boolean.FALSE, haftaTatilHareketGuncelle = Boolean.FALSE, offHareketGuncelle = Boolean.FALSE;
-	private Boolean yoneticiGuncelle = Boolean.FALSE;
+	private Boolean yoneticiGuncelle = Boolean.FALSE, argeMesaiGoster = Boolean.FALSE;
 	private Integer haftaTatilGun = Calendar.SUNDAY, gunlukSaatKatSayi = ModelZamanBirimi.SAAT.value();
 	private VardiyaSablonu bagliVardiyaSablonu;
 	private Departman departman;
@@ -352,6 +353,15 @@ public class CalismaModeli extends BasePDKSObject implements Serializable {
 
 	public void setFazlaMesaiOde(Boolean fazlaMesaiOde) {
 		this.fazlaMesaiOde = fazlaMesaiOde;
+	}
+
+	@Column(name = COLUMN_NAME_ARGE_MESAI_GOSTER)
+	public Boolean getArgeMesaiGoster() {
+		return argeMesaiGoster;
+	}
+
+	public void setArgeMesaiGoster(Boolean argeMesaiGoster) {
+		this.argeMesaiGoster = argeMesaiGoster;
 	}
 
 	@Column(name = COLUMN_NAME_FM_SURE_HESAPLA)
@@ -1002,6 +1012,17 @@ public class CalismaModeli extends BasePDKSObject implements Serializable {
 		if (arge != null) {
 			if (arge.getKodu().toUpperCase().startsWith("M"))
 				islemDurum = true;
+
+		}
+		return islemDurum;
+	}
+
+	@Transient
+	public boolean isArgeMesaiGostersin() {
+		boolean islemDurum = false;
+		if (arge != null) {
+			if (argeMesaiGoster != null)
+				islemDurum = argeMesaiGoster;
 
 		}
 		return islemDurum;

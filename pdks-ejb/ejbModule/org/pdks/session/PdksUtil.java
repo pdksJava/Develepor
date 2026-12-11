@@ -3758,7 +3758,42 @@ public class PdksUtil implements Serializable {
 		return degerDouble;
 
 	}
+	/**
+	 * @param value
+	 * @param locale
+	 * @return
+	 * @throws Exception
+	 */
+	public static String numericARGEValueFormatStr(Object value, Locale locale) throws Exception {
+		String str = null;
+		if (value != null) {
+			Object deger = value;
+			if (value instanceof Integer)
+				deger = ((Integer) value).longValue();
+			else if (value instanceof BigDecimal)
+				deger = ((BigDecimal) value).doubleValue();
+			if (deger != null) {
+				try {
+					if (locale == null)
+						locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+				} catch (Exception e) {
 
+					locale = TR_LOCALE;
+				}
+				NumberFormat df = DecimalFormat.getNumberInstance(locale);
+				try {
+ //					df.setMaximumFractionDigits(2);
+					str = df.format(deger);
+				} catch (Exception e) {
+					logger.error("PDKS hata in : \n");
+					e.printStackTrace();
+					logger.error("PDKS hata out : " + e.getMessage());
+					throw new Exception(value.toString() + " verisi formatlı gösterilemedi!");
+				}
+			}
+		}
+		return str;
+	}
 	/**
 	 * @param value
 	 * @param locale

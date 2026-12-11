@@ -1264,6 +1264,13 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								}
 							}
 
+							if (cm.getArgeMesaiGoster()) {
+								double normalYerdekiSure = normalSaat - dgsSuresi;
+								// normalSaat = normalYerdekiSure;
+								normalSaat = dgsSuresi;
+								dgsSuresi = normalYerdekiSure;
+							}
+
 							vg.setDgsSuresi(dgsSuresi);
 							vg.setCalismaSuresi(normalSaat);
 							kusuratliSGKHaftalikToplamCalismaSaati += normalSaat + dgsSuresi;
@@ -2127,7 +2134,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							VardiyaGun vardiyaGun = aylikPuantaj.getVardiya(vg);
 							Vardiya vardiya = vardiyaGun.getVardiya();
 							String styleText = vardiyaGun.getAylikClassAdi(aylikPuantaj.getTrClass());
-							Double sure = vardiyaGun.getCalismaSuresi();
+							Double sure = vardiyaGun.getCalismaARGESuresi();
 							boolean maxSureGecti = vardiyaGun.isFcsDahil() && sure != null && sure.doubleValue() > maxSure;
 							styleDay = styleStrDay;
 							if (maxSureGecti)
