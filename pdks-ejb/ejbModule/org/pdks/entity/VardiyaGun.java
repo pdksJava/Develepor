@@ -675,12 +675,12 @@ public class VardiyaGun extends BaseObject {
 					setHareketHatali(kapi.isCikisKapi());
 				}
 			} else {
-				if (argeHareketler == null)
+				if (argeHareketler == null) {
 					argeHareketler = new ArrayList<HareketKGS>();
-
-			}
-
-			KapiSirket kapiSirket = hareket.getKapiView().getKapiKGS() != null ? hareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+					setHareketHatali(kapi.isCikisKapi());
+				}
+ 			}
+ 			KapiSirket kapiSirket = hareket.getKapiView().getKapiKGS() != null ? hareket.getKapiView().getKapiKGS().getKapiSirket() : null;
 			if (argeAyir == false) {
 				if (!hareketler.isEmpty()) {
 					int indexSon = hareketler.size() - 1;
