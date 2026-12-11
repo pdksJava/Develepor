@@ -467,10 +467,11 @@ public class VardiyaGun extends BaseObject {
 
 		return calismaSuresi;
 	}
+
 	@Transient
 	public double getCalismaARGESuresi() {
 		if (calismaSuresi > 0) {
-	//		calismaSuresi = PdksUtil.setSureDoubleTypeRounded(calismaSuresi, yarimYuvarla);
+			// calismaSuresi = PdksUtil.setSureDoubleTypeRounded(calismaSuresi, yarimYuvarla);
 			if (this.getVardiyaDateStr().endsWith("0810"))
 				logger.debug("getCalismaSuresi " + calismaSuresi);
 		}
@@ -685,64 +686,61 @@ public class VardiyaGun extends BaseObject {
 					int indexSon = hareketler.size() - 1;
 					HareketKGS oncekiHareket = hareketler.get(indexSon);
 					Double fark = PdksUtil.getDakikaFarki(hareket.getZaman(), oncekiHareket.getZaman());
-					Kapi oncekiKapi = oncekiHareket.getKapiKGS().getKapi();
-					if (oncekiKapi.isArgeMi() == false) {
-
-						if (kapi.isGirisKapi()) {
-							if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
-								if (fark < beklemeSuresi) {
-									boolean duzelt = false;
-									KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
-									if (oncekiKapiSirket != null && kapiSirket != null) {
-										duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || hareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
-									} else
-										duzelt = true;
-
-									if (duzelt) {
-										// String pattern = PdksUtil.getDateTimeLongFormat();
-										// logger.info(hareket.getId() + " " + PdksUtil.convertToDateString(hareket.getOrjinalZaman(), pattern) + "\n" + oncekiHareket.getId() + " " + PdksUtil.convertToDateString(oncekiHareket.getOrjinalZaman(), pattern));
-										hareket.setMukerrerHareket(oncekiHareket);
-										oncekiHareket.setMukerrerHareket(hareket);
-										if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
-											addGecersizHareketler(hareket);
-									}
-									ekle = Boolean.FALSE;
-								}
-							}
-
-						} else if (oncekiHareket.getKapiView().getKapi().isCikisKapi()) {
+ 					if (kapi.isGirisKapi()) {
+						if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
 							if (fark < beklemeSuresi) {
-								ekle = Boolean.FALSE;
-								KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
-
 								boolean duzelt = false;
+								KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
 								if (oncekiKapiSirket != null && kapiSirket != null) {
-									duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || yeniHareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+									duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || hareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
 								} else
 									duzelt = true;
+
 								if (duzelt) {
-									if (hareketDuzelt) {
-										if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
-											yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
-										else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
-											yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
-
-									}
-									indexSon = cikisHareketleri.size() - 1;
-									cikisHareketleri.set(indexSon, yeniHareket);
-									indexSon = hareketler.size() - 1;
-									oncekiHareket.setMukerrerHareket(hareket);
+									// String pattern = PdksUtil.getDateTimeLongFormat();
+									// logger.info(hareket.getId() + " " + PdksUtil.convertToDateString(hareket.getOrjinalZaman(), pattern) + "\n" + oncekiHareket.getId() + " " + PdksUtil.convertToDateString(oncekiHareket.getOrjinalZaman(), pattern));
 									hareket.setMukerrerHareket(oncekiHareket);
+									oncekiHareket.setMukerrerHareket(hareket);
 									if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
-										addGecersizHareketler(oncekiHareket);
-									hareketler.set(indexSon, yeniHareket);
+										addGecersizHareketler(hareket);
 								}
-
-							} else {
-								// hareket.setDurum(HareketKGS.DURUM_BLOKE);
-
+								ekle = Boolean.FALSE;
 							}
 						}
+
+					} else if (oncekiHareket.getKapiView().getKapi().isCikisKapi()) {
+						if (fark < beklemeSuresi) {
+							ekle = Boolean.FALSE;
+							KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+
+							boolean duzelt = false;
+							if (oncekiKapiSirket != null && kapiSirket != null) {
+								duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || yeniHareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+							} else
+								duzelt = true;
+							if (duzelt) {
+								if (hareketDuzelt) {
+									if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
+										yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
+									else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
+										yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
+
+								}
+								indexSon = cikisHareketleri.size() - 1;
+								cikisHareketleri.set(indexSon, yeniHareket);
+								indexSon = hareketler.size() - 1;
+								oncekiHareket.setMukerrerHareket(hareket);
+								hareket.setMukerrerHareket(oncekiHareket);
+								if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
+									addGecersizHareketler(oncekiHareket);
+								hareketler.set(indexSon, yeniHareket);
+							}
+
+						} else {
+							// hareket.setDurum(HareketKGS.DURUM_BLOKE);
+
+						}
+
 					}
 
 				}
@@ -751,63 +749,59 @@ public class VardiyaGun extends BaseObject {
 					int indexSon = argeHareketler.size() - 1;
 					HareketKGS oncekiHareket = argeHareketler.get(indexSon);
 					Double fark = PdksUtil.getDakikaFarki(hareket.getZaman(), oncekiHareket.getZaman());
-					Kapi oncekiKapi = oncekiHareket.getKapiKGS().getKapi();
-					if (oncekiKapi.isArgeMi()) {
-
-						if (kapi.isGirisKapi()) {
-							if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
-								if (fark < beklemeSuresi) {
-									boolean duzelt = false;
-									KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
-									if (oncekiKapiSirket != null && kapiSirket != null) {
-										duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || hareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
-									} else
-										duzelt = true;
-
-									if (duzelt) {
-										// String pattern = PdksUtil.getDateTimeLongFormat();
-										// logger.info(hareket.getId() + " " + PdksUtil.convertToDateString(hareket.getOrjinalZaman(), pattern) + "\n" + oncekiHareket.getId() + " " + PdksUtil.convertToDateString(oncekiHareket.getOrjinalZaman(), pattern));
-										hareket.setMukerrerHareket(oncekiHareket);
-										oncekiHareket.setMukerrerHareket(hareket);
-										if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
-											addGecersizHareketler(hareket);
-									}
-									ekle = Boolean.FALSE;
-								}
-							}
-
-						} else if (oncekiHareket.getKapiView().getKapi().isCikisKapi()) {
+					if (kapi.isGirisKapi()) {
+						if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
 							if (fark < beklemeSuresi) {
-								ekle = Boolean.FALSE;
-								KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
-
 								boolean duzelt = false;
+								KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
 								if (oncekiKapiSirket != null && kapiSirket != null) {
-									duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || yeniHareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+									duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || hareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
 								} else
 									duzelt = true;
+
 								if (duzelt) {
-									if (hareketDuzelt) {
-										if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
-											yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
-										else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
-											yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
-
-									}
-									indexSon = argeCikisHareketleri.size() - 1;
-									argeCikisHareketleri.set(indexSon, yeniHareket);
-									indexSon = argeHareketler.size() - 1;
-									oncekiHareket.setMukerrerHareket(hareket);
+									// String pattern = PdksUtil.getDateTimeLongFormat();
+									// logger.info(hareket.getId() + " " + PdksUtil.convertToDateString(hareket.getOrjinalZaman(), pattern) + "\n" + oncekiHareket.getId() + " " + PdksUtil.convertToDateString(oncekiHareket.getOrjinalZaman(), pattern));
 									hareket.setMukerrerHareket(oncekiHareket);
+									oncekiHareket.setMukerrerHareket(hareket);
 									if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
-										addGecersizHareketler(oncekiHareket);
-									argeHareketler.set(indexSon, yeniHareket);
+										addGecersizHareketler(hareket);
 								}
-
-							} else {
-								// hareket.setDurum(HareketKGS.DURUM_BLOKE);
-
+								ekle = Boolean.FALSE;
 							}
+						}
+
+					} else if (oncekiHareket.getKapiView().getKapi().isCikisKapi()) {
+						if (fark < beklemeSuresi) {
+							ekle = Boolean.FALSE;
+							KapiSirket oncekiKapiSirket = oncekiHareket.getKapiView().getKapiKGS() != null ? oncekiHareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+
+							boolean duzelt = false;
+							if (oncekiKapiSirket != null && kapiSirket != null) {
+								duzelt = oncekiKapiSirket.getId().equals(kapiSirket.getId()) || yeniHareket.getZaman().getTime() <= kapiSirket.getBitTarih().getTime();
+							} else
+								duzelt = true;
+							if (duzelt) {
+								if (hareketDuzelt) {
+									if (yeniHareket.getZaman().getTime() <= islemVardiya.getVardiyaTelorans2BasZaman().getTime())
+										yeniHareket.setZaman(islemVardiya.getVardiyaBasZaman());
+									else if (yeniHareket.getZaman().getTime() >= islemVardiya.getVardiyaTelorans1BitZaman().getTime())
+										yeniHareket.setZaman(islemVardiya.getVardiyaBitZaman());
+
+								}
+								indexSon = argeCikisHareketleri.size() - 1;
+								argeCikisHareketleri.set(indexSon, yeniHareket);
+								indexSon = argeHareketler.size() - 1;
+								oncekiHareket.setMukerrerHareket(hareket);
+								hareket.setMukerrerHareket(oncekiHareket);
+								if (oncekiHareket.getId().startsWith(HareketKGS.AYRIK_HAREKET) == false)
+									addGecersizHareketler(oncekiHareket);
+								argeHareketler.set(indexSon, yeniHareket);
+							}
+
+						} else {
+							// hareket.setDurum(HareketKGS.DURUM_BLOKE);
+
 						}
 					}
 
