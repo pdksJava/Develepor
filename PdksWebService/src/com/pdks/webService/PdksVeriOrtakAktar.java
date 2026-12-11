@@ -4620,7 +4620,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 					if (bolum == null) {
 						bolum = getTanim(null, "ekSaha3", personelERP.getBolumKodu(), personelERP.getBolumAdi(), dataMap, saveList);
 						if (ekSahaAdi.startsWith("eksaha4") && bordroAltAlan != null && bolum == null)
-							bolum = bordroAltAlan;
+							bolum = getTanim(null, "ekSaha3", personelERP.getBordroAltAlanKodu(), personelERP.getBordroAltAlanAdi(), dataMap, saveList);;
 					}
 
 					personel.setGorevTipi(getTanim(null, Tanim.TIPI_GOREV_TIPI, personelERP.getGorevKodu(), personelERP.getGorevi(), dataMap, saveList));
