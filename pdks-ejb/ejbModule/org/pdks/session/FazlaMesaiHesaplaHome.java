@@ -5370,22 +5370,29 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
-		if (denklestirmeAyDurum && vGun.getArgeHareketler() != null) {
-			int girisAdet = vGun.getArgeGirisHareketleri() != null ? vGun.getArgeGirisHareketleri().size() : 0;
-			int cikisAdet = vGun.getArgeCikisHareketleri() != null ? vGun.getArgeCikisHareketleri().size() : 0;
-			boolean hareketHatali = girisAdet != cikisAdet;
-			if (hareketHatali == false) {
-				Kapi kapi = vGun.getArgeHareketler().get(0).getKapiKGS().getKapi();
-				hareketHatali = kapi == null || kapi.isCikisKapi();
+		if (denklestirmeAyDurum) {
+			ArrayList<HareketKGS> argeHareketler = vGun.getArgeHareketler();
+			if (argeHareketler != null) {
+				int girisAdet = vGun.getArgeGirisHareketleri() != null ? vGun.getArgeGirisHareketleri().size() : 0;
+				int cikisAdet = vGun.getArgeCikisHareketleri() != null ? vGun.getArgeCikisHareketleri().size() : 0;
+				boolean hareketHatali = argeHareketler.size() % 2 == 1 || girisAdet != cikisAdet;
+				if (hareketHatali == false) {
+					boolean girisDurum = true;
+					for (HareketKGS hareketKGS : argeHareketler) {
+						Kapi kapi = hareketKGS.getKapiKGS().getKapi();
+						if (kapi == null || kapi.isCikisKapi() == girisDurum) {
+							hareketHatali = true;
+							break;
+						}
+						girisDurum = !girisDurum;
+					}
+				}
+				if (hareketHatali) {
+					vGun.setHareketHatali(hareketHatali);
+					kapiArgeGirisGetir(vGun, vardiyaPlanKey);
+					vGun.setFazlaMesaiOnayla(null);
+				}
 			}
-
-			if (hareketHatali) {
-				vGun.setHareketHatali(hareketHatali);
-				kapiArgeGirisGetir(vGun, vardiyaPlanKey);
-				vGun.setFazlaMesaiOnayla(null);
-				// logger.debug(key1);
-			}
-
 		}
 		paramsMap.put("fazlaMesaiHesapla", fazlaMesaiHesapla);
 		paramsMap.put("aksamVardiyaSayisi", aksamVardiyaSayisi);
