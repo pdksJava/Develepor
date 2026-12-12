@@ -1394,7 +1394,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 	private void saveFonksiyonVeri(String fonksiyonAdi, Object object) throws Exception {
 		logger.info(fonksiyonAdi + " " + erpVeriOku + " " + PdksUtil.getCurrentTimeStampStr());
 		if (!erpVeriOku) {
-			
+
 			String dataStr = object != null ? gson.toJson(object) : "";
 			if (PdksUtil.hasStringValue(dataStr)) {
 				if (serviceData == null) {
@@ -1955,7 +1955,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 								else
 									dataMap.put("mesaj", denklestirmeAy.getAyAdi() + " " + denklestirmeAy.getYil() + " dönemi " + (denklestirmeAy.getDurum() ? " ait kayıt bulunamadı!" : " kapatılmıştır!"));
 								// mailAdresKontrol(mailObject, null);
-								
+
 								String xml = PdksUtil.getJsonToXML(gson.toJson(dataMap), "getMesaiPDKS", null);
 								MailFile mailFile = new MailFile();
 								mailFile.setDisplayName(dosyaAdi);
@@ -1965,7 +1965,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 								MailStatu statu = MailManager.ePostaGonder(mailMap);
 								if (mailGonderildi == false)
 									this.setMailGonderildi(statu != null && statu.isDurum());
-								
+
 								mailObject = null;
 							}
 						}
@@ -2270,7 +2270,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 					izinHakedisHataList.clear();
 			}
 			if (!izinHakedisHataList.isEmpty()) {
-				
+
 				String jsonStr = PdksUtil.toPrettyFormat(gson.toJson(izinHakedisHataList));
 				StringBuffer sb = new StringBuffer();
 				sb.append("<DIV>");
@@ -4614,11 +4614,15 @@ public class PdksVeriOrtakAktar implements Serializable {
 
 					}
 					setPersonel(personel, personelERP, FORMAT_DATE);
-					if (bolum == null)
-						bolum = getTanim(null, "ekSaha3", personelERP.getBolumKodu(), personelERP.getBolumAdi(), dataMap, saveList);
 
 					boolean bolumYok = bolum != null && bolum.getKodu().equalsIgnoreCase("yok");
 					bordroAltAlan = getTanim(null, parentBordroTanimKoduStr, personelERP.getBordroAltAlanKodu(), personelERP.getBordroAltAlanAdi(), dataMap, saveList);
+					if (bolum == null) {
+						bolum = getTanim(null, "ekSaha3", personelERP.getBolumKodu(), personelERP.getBolumAdi(), dataMap, saveList);
+						if (ekSahaAdi.startsWith("eksaha4") && bordroAltAlan != null && bolum == null)
+							bolum = getTanim(null, "ekSaha3", personelERP.getBordroAltAlanKodu(), personelERP.getBordroAltAlanAdi(), dataMap, saveList);;
+					}
+
 					personel.setGorevTipi(getTanim(null, Tanim.TIPI_GOREV_TIPI, personelERP.getGorevKodu(), personelERP.getGorevi(), dataMap, saveList));
 					personel.setMasrafYeri(getTanim(null, Tanim.TIPI_ERP_MASRAF_YERI, personelERP.getMasrafYeriKodu(), personelERP.getMasrafYeriAdi(), dataMap, saveList));
 					Date dogumTarihi = getTarih(personelERP.getDogumTarihi(), FORMAT_DATE);
@@ -6169,7 +6173,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 		}
 		if (!hataList.isEmpty()) {
 			try {
-				
+
 				String jsonStr = null;
 				try {
 					jsonStr = PdksUtil.toPrettyFormat(gson.toJson(hataList));
@@ -6342,7 +6346,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 		}
 		if (!hataList.isEmpty() && (mailBosGonder == false || PdksUtil.isPazar() == false)) {
 			try {
-				
+
 				String jsonStr = PdksUtil.toPrettyFormat(gson.toJson(hataList));
 				String konu = uygulamaBordro + " savePersoneller problem";
 				if (hataList.size() == 1) {
@@ -6473,7 +6477,7 @@ public class PdksVeriOrtakAktar implements Serializable {
 	 */
 	private String getJsonToXML(String jsonStr, String arrayTag, String[] dizi, String rootName) {
 		jsonStr = "{\"" + arrayTag + "\":" + jsonStr + "}";
-		
+
 		LinkedHashMap<String, Object> headerMap = gson.fromJson(jsonStr, LinkedHashMap.class);
 		jsonStr = "";
 		if (headerMap != null) {
