@@ -1101,7 +1101,15 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			setAylikPuantajDefault(apSablon);
 
 			if (!personelDenklestirmeler.isEmpty()) {
+				List<String> calismaGunleri = new ArrayList<String>();
+				for (VardiyaHafta vh : apSablon.getVardiyaHaftaList()) {
+					for (VardiyaGun vg : vh.getVardiyaGunler()) {
+						if (vg.getArgeGun() != null && vg.getArgeGun().booleanValue())
+							calismaGunleri.add(vg.getVardiyaDateStr());
 
+					}
+
+				}
 				fazlaMesaiMap = ortakIslemler.getFazlaMesaiMap(session);
 				Map<String, String> requestHeaderMap = FacesContext.getCurrentInstance().getExternalContext().getRequestHeaderMap();
 				adres = requestHeaderMap.containsKey("host") ? requestHeaderMap.get("host") : "";
@@ -1238,6 +1246,14 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								double gunSure = cm.getSaat(dayOfWeek);
 								puantaj.getVgMap().put(key, vg);
 								if (vg.getId() != null) {
+									if (vardiyaGun.getArgeGun().booleanValue() == false) {
+										if (vg.getCalismaSuresi() > 0.0d) {
+											// logger.info(key);
+											vardiyaGun.setArgeGun(true);
+											calismaGunleri.add(key);
+										}
+									}
+
 									VardiyaSaat vs = vg.getVardiyaSaat();
 									if (tatilGunleriMap.containsKey(key) && vg.getIzin() == null) {
 										++resmiTatil;
@@ -1270,9 +1286,10 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								normalSaat = dgsSuresi;
 								dgsSuresi = normalYerdekiSure;
 							}
-
-							vg.setDgsSuresi(dgsSuresi);
-							vg.setCalismaSuresi(normalSaat);
+							if (vg != null) {
+								vg.setDgsSuresi(dgsSuresi);
+								vg.setCalismaSuresi(normalSaat);
+							}
 							kusuratliSGKHaftalikToplamCalismaSaati += normalSaat + dgsSuresi;
 							dgSaatToplam += dgsSuresi;
 							vardiyaHafta.getVardiyaGunler().add(vg);
@@ -1356,6 +1373,30 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 		} finally {
 
+		}
+		for (VardiyaHafta vh : aylikPuantajDefault.getVardiyaHaftaList()) {
+			for (Iterator iterator = vh.getVardiyaGunler().iterator(); iterator.hasNext();) {
+				VardiyaGun vg = (VardiyaGun) iterator.next();
+				if (vg.getArgeGun() == null || vg.getArgeGun().booleanValue() == false) {
+					String key = vg.getVardiyaDateStr();
+					for (AylikPuantaj ap : puantajList) {
+						if (ap.getVgMap().containsKey(key))
+							ap.getVgMap().remove(key);
+						List<VardiyaHafta> vardiyaHaftaList = ap.getVardiyaPlan().getVardiyaHaftaList();
+						for (VardiyaHafta hafta : vardiyaHaftaList) {
+ 							List<VardiyaGun> vardiyaGunler = hafta.getVardiyaGunler();
+							for (Iterator iterator2 = vardiyaGunler.iterator(); iterator2.hasNext();) {
+								VardiyaGun vardiyaGun = (VardiyaGun) iterator2.next();
+								if (key.equals(vardiyaGun.getVardiyaDateStr())) {
+									iterator2.remove();
+ 									break;
+								}
+							}
+ 						}
+ 					}
+					iterator.remove();
+				}
+			}
 		}
 		denklestirmeDinamikAlanlar = ortakIslemler.setDenklestirmeDinamikDurum(puantajList, session);
 		ortakIslemler.sortAylikPuantajList(puantajList, true);

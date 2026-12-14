@@ -3872,14 +3872,15 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 					}
 				}
 			}
+			if (vg.getVardiyaDateStr().endsWith("1205"))
+				logger.debug("");
 			if (seciliCalismaModeli.isArgeKartGirisi()) {
 				Vardiya vardiya = vg.getVardiya();
 				if (vardiya != null && vardiya.isCalisma()) {
 					if (vs.getNormalSure() < 0.0d)
 						vs.setNormalSure(vardiya.getNetCalismaSuresi());
 					dgsSuresi = vs.getNormalSure() > vg.getCalismaSuresi() ? vs.getNormalSure() - vg.getCalismaSuresi() : 0.0d;
-					if (vg.getVardiyaDateStr().endsWith("0908"))
-						logger.debug("");
+					
 					if (vg.getIzin() != null) {
 						IzinTipi izinTipi = vg.getIzin().getIzinTipi();
 						if (izinTipi.isSenelikIzin())

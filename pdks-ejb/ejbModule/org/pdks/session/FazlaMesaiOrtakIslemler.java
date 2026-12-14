@@ -3266,6 +3266,7 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 				if (vardiyaDateStr.endsWith("1028") || vardiyaDateStr.endsWith("1029"))
 					logger.debug("");
 				vardiyaGun.setAyinGunu(vardiyaDateStr.startsWith(donem));
+				vardiyaGun.setArgeGun(null);
 				if (aylikPuantaj.getArge() != null && aylikPuantaj.getArge()) {
 					if (vardiyaGun.isAyinGunu() == false) {
 						iterator.remove();
@@ -3273,10 +3274,12 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 					}
 					cal.setTime(vardiyaGun.getVardiyaDate());
 					int gunHafta = cal.get(Calendar.DAY_OF_WEEK);
+					vardiyaGun.setArgeGun(true);
 					if (gunHafta == Calendar.SATURDAY || gunHafta == Calendar.SUNDAY) {
-						iterator.remove();
-						continue;
+						vardiyaGun.setArgeGun(false);
+						// continue;
 					}
+
 					gunList.add(vardiyaGun);
 
 				}

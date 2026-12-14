@@ -78,7 +78,7 @@ public class VardiyaGun extends BaseObject {
 	private VardiyaGun oncekiVardiyaGun, sonrakiVardiyaGun;
 	private int beklemeSuresi = 6;
 	private Double calismaSuaSaati = PersonelDenklestirme.getCalismaSaatiSua(), dgsSuresi = 0.0d, resmiTatilKanunenEklenenSure = 0.0d, icapciMesaiSaat = 0d;
-	private Boolean izinHaftaTatilDurum, ayinIlkGunu;
+	private Boolean izinHaftaTatilDurum, ayinIlkGunu, argeGun;
 	private boolean hareketHatali = Boolean.FALSE, planHareketEkle = Boolean.TRUE, kullaniciYetkili = Boolean.TRUE, zamanGuncelle = Boolean.TRUE, zamanGelmedi = Boolean.FALSE;
 	private boolean fazlaMesaiTalepOnayliDurum = Boolean.FALSE, fazlaMesaiTalepDurum = Boolean.FALSE, ayarlamaBitti = false, bayramAyir = false;
 
@@ -679,14 +679,14 @@ public class VardiyaGun extends BaseObject {
 					argeHareketler = new ArrayList<HareketKGS>();
 					setHareketHatali(kapi.isCikisKapi());
 				}
- 			}
- 			KapiSirket kapiSirket = hareket.getKapiView().getKapiKGS() != null ? hareket.getKapiView().getKapiKGS().getKapiSirket() : null;
+			}
+			KapiSirket kapiSirket = hareket.getKapiView().getKapiKGS() != null ? hareket.getKapiView().getKapiKGS().getKapiSirket() : null;
 			if (argeAyir == false) {
 				if (!hareketler.isEmpty()) {
 					int indexSon = hareketler.size() - 1;
 					HareketKGS oncekiHareket = hareketler.get(indexSon);
 					Double fark = PdksUtil.getDakikaFarki(hareket.getZaman(), oncekiHareket.getZaman());
- 					if (kapi.isGirisKapi()) {
+					if (kapi.isGirisKapi()) {
 						if (oncekiHareket.getKapiView().getKapi().isGirisKapi()) {
 							if (fark < beklemeSuresi) {
 								boolean duzelt = false;
@@ -3012,8 +3012,12 @@ public class VardiyaGun extends BaseObject {
 		return dgsSuresi;
 	}
 
-	public void setDgsSuresi(Double dgsSuresi) {
-		this.dgsSuresi = dgsSuresi;
+	public void setDgsSuresi(Double value) {
+		if (value != 0.0d) {
+			if (this.getVardiyaDateStr().endsWith("1205"))
+				logger.debug(value);
+		}
+		this.dgsSuresi = value;
 	}
 
 	@Transient
@@ -3053,6 +3057,15 @@ public class VardiyaGun extends BaseObject {
 
 	public void setArgeCikisHareketleri(ArrayList<HareketKGS> argeCikisHareketleri) {
 		this.argeCikisHareketleri = argeCikisHareketleri;
+	}
+
+	@Transient
+	public Boolean getArgeGun() {
+		return argeGun;
+	}
+
+	public void setArgeGun(Boolean argeGun) {
+		this.argeGun = argeGun;
 	}
 
 	public void entityRefresh() {
