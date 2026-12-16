@@ -3880,7 +3880,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 					if (vs.getNormalSure() < 0.0d)
 						vs.setNormalSure(vardiya.getNetCalismaSuresi());
 					dgsSuresi = vs.getNormalSure() > vg.getCalismaSuresi() ? vs.getNormalSure() - vg.getCalismaSuresi() : 0.0d;
-					
+
 					if (vg.getIzin() != null) {
 						IzinTipi izinTipi = vg.getIzin().getIzinTipi();
 						if (izinTipi.isSenelikIzin())
@@ -3904,35 +3904,28 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 					if (vg.getArgeCikisHareketleri() != null)
 						cikisHareketleri.addAll(vg.getArgeCikisHareketleri());
 
-					if (cikisHareketleri.size() == girisHareketleri.size()) {
-						if (cikisHareketleri.size() == 1) {
-							HareketKGS giris = girisHareketleri.get(0), cikis = cikisHareketleri.get(0);
-							if (giris.getKapiKGS().getKapi().isArgeMi() || cikis.getKapiKGS().getKapi().isArgeMi()) {
-								dgsSuresi = vg.getCalismaSuresi();
-								vg.setCalismaSuresi(0.0d);
-							}
-						} else {
-							double toplamArge = 0.0d;
-							for (int i = 0; i < girisHareketleri.size(); i++) {
-								HareketKGS girisHareket = girisHareketleri.get(i), cikisHareket = cikisHareketleri.get(i);
-								if (girisHareket.getKapiKGS().getKapi().isArgeMi() || cikisHareket.getKapiKGS().getKapi().isArgeMi()) {
-									Date girisZaman = girisHareket != null ? ortakIslemler.getSaniyeSifirla(girisHareket.getZaman(), vg) : null;
-									Date cikisZaman = cikisHareket != null ? ortakIslemler.getSaniyeSifirla(cikisHareket.getZaman(), vg) : null;
-									if (cikisZaman.after(girisZaman)) {
-										double saatFarki = PdksUtil.getSaatFarki(cikisZaman, girisZaman);
-										toplamArge += saatFarki;
-									}
+					if (cikisHareketleri.size() > 0 && cikisHareketleri.size() == girisHareketleri.size()) {
 
+						double toplamArge = 0.0d;
+						for (int i = 0; i < girisHareketleri.size(); i++) {
+							HareketKGS girisHareket = girisHareketleri.get(i), cikisHareket = cikisHareketleri.get(i);
+							if (girisHareket.getKapiKGS().getKapi().isArgeMi() || cikisHareket.getKapiKGS().getKapi().isArgeMi()) {
+								Date girisZaman = girisHareket != null ? ortakIslemler.getSaniyeSifirla(girisHareket.getZaman(), vg) : null;
+								Date cikisZaman = cikisHareket != null ? ortakIslemler.getSaniyeSifirla(cikisHareket.getZaman(), vg) : null;
+								if (cikisZaman.after(girisZaman)) {
+									double saatFarki = PdksUtil.getSaatFarki(cikisZaman, girisZaman);
+									toplamArge += saatFarki;
 								}
+
 							}
-							if (toplamArge < vg.getCalismaSuresi()) {
-								dgsSuresi = toplamArge;
-								if (seciliCalismaModeli.getArgeMesaiGoster() == false)
-									vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
-							} else {
-								dgsSuresi = vg.getCalismaSuresi();
-								vg.setCalismaSuresi(0.0d);
-							}
+						}
+						if (toplamArge < vg.getCalismaSuresi()) {
+							dgsSuresi = toplamArge;
+							if (seciliCalismaModeli.getArgeMesaiGoster() == false)
+								vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
+						} else {
+							dgsSuresi = vg.getCalismaSuresi();
+							vg.setCalismaSuresi(0.0d);
 						}
 
 					}
