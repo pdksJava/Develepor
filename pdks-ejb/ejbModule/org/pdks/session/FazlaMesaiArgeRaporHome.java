@@ -920,26 +920,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 	}
 
 	/**
-	 * @param denklestirmeDonemi
-	 * @param puantajList
-	 */
-	protected void calismaPlaniDenklestir(DepartmanDenklestirmeDonemi denklestirmeDonemi, List<AylikPuantaj> puantajList) {
-		String idariVardiyaKisaAdi = ortakIslemler.getParameterKey("idariVardiyaKisaAdi");
-		Vardiya normalCalismaVardiya = ortakIslemler.getNormalCalismaVardiya(idariVardiyaKisaAdi, session);
-		LinkedHashMap<String, Object> dataMap = new LinkedHashMap<String, Object>();
-		if (ortakIslemler.getParameterKeyHasStringValue("bayramAyirGun"))
-			dataMap.put("bayramAyirGun", ortakIslemler.getBayramAyirGun());
-		dataMap.put("aylikPuantajList", puantajList);
-		dataMap.put("basTarih", denklestirmeDonemi.getBaslangicTarih());
-		dataMap.put("bitTarih", denklestirmeDonemi.getBitisTarih());
-		dataMap.put("normalCalismaVardiya", normalCalismaVardiya);
-		dataMap.put("denklestirmeAyDurum", denklestirmeAyDurum);
-		dataMap.put("tatilGunleriMap", tatilGunleriMap);
-		fazlaMesaiOrtakIslemler.calismaPlaniDenklestir(dataMap, session);
-	}
-
-	/**
-	 * @param aylikPuantajSablon
+	 * @param apSablon
 	 * @param denklestirmeDonemi
 	 */
 	@Transactional

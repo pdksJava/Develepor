@@ -3249,6 +3249,7 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 		boolean devam = Boolean.TRUE;
 		Calendar cal = Calendar.getInstance();
 		int haftaNo = 0;
+		boolean argeHaftaSonuCalisiyor = ortakIslemler.getParameterKey("argeHaftaSonuCalisiyor").equals("1");
 		List<VardiyaGun> gunList = new ArrayList<VardiyaGun>();
 		while (devam) {
 
@@ -3276,8 +3277,10 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 					int gunHafta = cal.get(Calendar.DAY_OF_WEEK);
 
 					if (gunHafta == Calendar.SATURDAY || gunHafta == Calendar.SUNDAY) {
-						// vardiyaGun.setArgeGun(false);
-						continue;
+						if (argeHaftaSonuCalisiyor)
+							vardiyaGun.setArgeGun(null);
+						else
+							continue;
 					} else
 						vardiyaGun.setArgeGun(true);
 
