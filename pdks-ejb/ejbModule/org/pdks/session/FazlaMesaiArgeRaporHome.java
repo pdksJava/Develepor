@@ -1923,7 +1923,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			}
 
 			for (VardiyaGun vg : aylikPuantaj.getVardiyalar()) {
-				if (vg.getVardiya() == null || vg.getDurum().booleanValue() == false || vg.getArgeGun() == null)
+				if (vg.getVardiya() == null || vg.getDurum().booleanValue() == false)
 					continue;
 				List<HareketKGS> girisList = arge ? vg.getArgeGirisHareketleri() : vg.getGirisHareketleri();
 				List<HareketKGS> cikisList = arge ? vg.getArgeCikisHareketleri() : vg.getCikisHareketleri();
