@@ -1645,7 +1645,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			if (wb != null) {
 				String gorevYeriAciklama = (sirket != null ? "_" + (sirket.getSirketGrup() == null ? sirket.getAd() : sirket.getSirketGrup().getAciklama()) : "");
 				gorevYeriAciklama += (tesisId != null ? "_" + ortakIslemler.getSelectItemText(tesisId, tesisList) : "") + (seciliEkSaha3Id != null ? "_" + ortakIslemler.getSelectItemText(seciliEkSaha3Id, gorevYeriList) : "");
-				
+
 				ByteArrayOutputStream baosDosya = new ByteArrayOutputStream();
 				wb.write(baosDosya);
 				String dosyaAdi = "FazlaMesai" + gorevYeriAciklama + "_" + PdksUtil.convertToDateString(aylikPuantajDefault.getIlkGun(), "yyyyMM") + ".xlsx";
@@ -1923,7 +1923,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			}
 
 			for (VardiyaGun vg : aylikPuantaj.getVardiyalar()) {
-				if (vg.getVardiya() == null || vg.getDurum().booleanValue() == false)
+				if (vg.getVardiya() == null || vg.getDurum().booleanValue() == false || vg.getArgeGun() == null)
 					continue;
 				List<HareketKGS> girisList = arge ? vg.getArgeGirisHareketleri() : vg.getGirisHareketleri();
 				List<HareketKGS> cikisList = arge ? vg.getArgeCikisHareketleri() : vg.getCikisHareketleri();
