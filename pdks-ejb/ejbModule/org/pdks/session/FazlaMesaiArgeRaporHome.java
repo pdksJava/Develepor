@@ -1963,10 +1963,10 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 						CellStyle kapiStyle = vg.getHareketDurum() ? style : styleKapi;
 						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(girisHareket.getKapiView().getAciklama());
-						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(girisHareket.getZaman());
+						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(girisHareket.getOrjinalZaman());
 
 						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(cikisHareket.getKapiView().getAciklama());
-						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(cikisHareket.getZaman());
+						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(cikisHareket.getOrjinalZaman());
 
 					} catch (Exception e) {
 						logger.error("PDKS hata in : \n");
