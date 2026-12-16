@@ -3274,11 +3274,12 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 					}
 					cal.setTime(vardiyaGun.getVardiyaDate());
 					int gunHafta = cal.get(Calendar.DAY_OF_WEEK);
-					vardiyaGun.setArgeGun(true);
+
 					if (gunHafta == Calendar.SATURDAY || gunHafta == Calendar.SUNDAY) {
-						vardiyaGun.setArgeGun(false);
-						// continue;
-					}
+						// vardiyaGun.setArgeGun(false);
+						continue;
+					} else
+						vardiyaGun.setArgeGun(true);
 
 					gunList.add(vardiyaGun);
 

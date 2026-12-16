@@ -99,8 +99,8 @@
 
 						<TABLE width="45%">
 							<TR>
-								<TD width="35%" valign="top"><a4j:commandButton action="#{fazlaMesaiArgeRaporHome.fillFazlaMesaiArgeRaporList()}"
-										value="Rapor Getir" rendered="#{not empty fazlaMesaiArgeRaporHome.pdksSirketList}" reRender="denklestirmeDonemiTable,butonlar"
+								<TD width="35%" valign="top"><a4j:commandButton action="#{fazlaMesaiArgeRaporHome.fillFazlaMesaiArgeRaporList()}" value="Rapor Getir"
+										rendered="#{not empty fazlaMesaiArgeRaporHome.pdksSirketList}" reRender="denklestirmeDonemiTable,butonlar"
 										onclick="#{rich:component('wait')}.show()" oncomplete="#{rich:component('wait')}.hide()" /></TD>
 
 								<ui:fragment rendered="#{not empty fazlaMesaiArgeRaporHome.aylikPuantajList}">
@@ -148,6 +148,194 @@
 
 			</rich:panel>
 		</h:form>
+		<rich:modalPanel id="hareketDetayPanel" autosized="true" width="650" top="100">
+			<f:facet name="header">
+				<ui:fragment>
+					<DIV id="vardiyaAciklama">#{authenticatedUser.getTarihFormatla(fazlaMesaiArgeRaporHome.seciliVardiyaGun.vardiyaDate,'d MMMMM yyyy EEEEE')} -
+						#{fazlaMesaiArgeRaporHome.seciliVardiyaGun.personel.pdksSicilNo} #{fazlaMesaiArgeRaporHome.seciliVardiyaGun.personel.adSoyad}
+						#{fazlaMesaiArgeRaporHome.seciliVardiyaGun.title}</DIV>
+					<rich:toolTip for="vardiyaAciklama" rendered="#{authenticatedUser.admin}">
+						<span style="color: black;"> <ui:fragment rendered="#{fazlaMesaiArgeRaporHome.seciliVardiyaGun.vardiya != null}">
+								<ui:fragment rendered="#{authenticatedUser.admin}">
+									<b>Plan Id : </b> #{fazlaMesaiArgeRaporHome.seciliVardiyaGun.id} ---> <b>Vardiya Id : </b>#{fazlaMesaiArgeRaporHome.seciliVardiyaGun.vardiya.id}
+								</ui:fragment>
+
+								<br />
+								<h:outputText value="#{ortakIslemler.vardiyaAciklama()} Id : #{fazlaMesaiArgeRaporHome.seciliVardiyaGun.vardiya.id}" />
+								<br />
+							</ui:fragment></span>
+					</rich:toolTip>
+				</ui:fragment>
+			</f:facet>
+			<f:facet name="controls">
+				<h:panelGroup>
+					<h:graphicImage value="/img/close.png" id="harekethidelink" styleClass="hidelink" />
+					<rich:componentControl for="hareketDetayPanel" attachTo="harekethidelink" operation="hide" event="onclick" />
+				</h:panelGroup>
+			</f:facet>
+			<h:form>
+
+
+				<h:panelGrid width="600" id="vardiyaPlanAciklama">
+					<ui:fragment rendered="#{authenticatedUser.admin}">
+						<SPAN style="text-align: left;"><b>Plan Id : </b> #{fazlaMesaiArgeRaporHome.seciliVardiyaGun.id} ---> <b>Vardiya Id : </b>#{fazlaMesaiArgeRaporHome.seciliVardiyaGun.vardiya.id}
+							<br></br> <br></br> </SPAN>
+					</ui:fragment>
+
+					<rich:dataTable rowClasses="acik,koyu" value="#{fazlaMesaiArgeRaporHome.vardiyaHareketList}" var="hareket" rows="20"
+						rowKeyVar="row">
+						<f:facet name="header">
+							<ui:fragment>
+								<h:outputText
+									value="Giriş Çıkış Hareketleri [ #{fazlaMesaiArgeRaporHome.seciliVardiyaGun.pdksPersonel.ekSaha3.aciklama} #{fazlaMesaiArgeRaporHome.seciliVardiyaGun.pdksPersonel.ekSaha4.aciklama}  ]" />
+								<ui:fragment rendered="#{authenticatedUser.admin}">
+									<br></br>
+									<h:outputText value="Plan Id : #{fazlaMesaiArgeRaporHome.seciliVardiyaGun.id}" />
+								</ui:fragment>
+							</ui:fragment>
+						</f:facet>
+						 
+						<rich:column rendered="#{fazlaMesaiArgeRaporHome.ikRole}" style="text-align:center;">
+							<f:facet name="header">
+								<h:outputText value="Hareket No" />
+							</f:facet>
+							<SPAN id="hareket#{hareket.id}"> <h:outputText value="#{hareket.id}" /></SPAN>
+
+
+						</rich:column>
+						<rich:column style="text-align:center;">
+							<f:facet name="header">
+								<h:outputText value="Zamanı" />
+							</f:facet>
+							<h:outputText value="#{authenticatedUser.dateTimeFormatla(hareket.orjinalZaman)}" />
+						</rich:column>
+						<rich:column>
+							<f:facet name="header">
+								<h:outputText value="Kapı" />
+							</f:facet>
+
+							<ui:fragment rendered="#{hareket.islem == null}">
+								<h:outputText value="#{hareket.kapiView.kapi.aciklama}" />
+							</ui:fragment>
+							<ui:fragment rendered="#{hareket.islem != null}">
+								<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.ikRole == false and fazlaMesaiArgeRaporHome.adminRole == false}">
+									<h:outputText value="#{hareket.kapiView.kapi.aciklama}" />
+								</ui:fragment>
+								<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.ikRole or fazlaMesaiArgeRaporHome.adminRole}">
+									<DIV id="hareketIslem#{hareket.id}">
+										<a href="#"><h:outputText value="#{hareket.kapiView.kapi.aciklama}" /></a>
+									</DIV>
+									<rich:toolTip for="hareketIslem#{hareket.id}">
+										<DIV>
+											<TABLE>
+												<TR class="acik">
+													<TD nowrap="nowrap" align="left"><b>Onaylayan</b></TD>
+													<TD nowrap="nowrap" align="left"><b> : </b> <h:outputText value="#{hareket.islem.onaylayanUser.adSoyad }" /></TD>
+												</TR>
+												<TR class="koyu">
+													<TD nowrap="nowrap" align="left" valign="top"><b>Onay Nedeni</b></TD>
+													<TD nowrap="nowrap" align="left" valign="top"><b> : </b> <h:outputText value="#{hareket.islem.neden.aciklama}" /> <ui:fragment
+															rendered="#{authenticatedUser.admin and hareket.islem.aciklamaVar}">
+															<br>( <h:outputText value="#{hareket.islem.aciklama}" /> )</br>
+
+														</ui:fragment></TD>
+												</TR>
+												<TR class="acik">
+													<TD nowrap="nowrap" align="left"><b>Onay Zamanı</b></TD>
+													<TD nowrap="nowrap" align="left"><b> : </b> <h:outputText
+															value="#{authenticatedUser.dateTimeFormatla(hareket.islem.olusturmaZamani)}" /></TD>
+												</TR>
+												<ui:fragment rendered="#{fazlaMesaiArgeRaporHome.denklestirmeAyDurum and hareket.islem.orjinalId != null}">
+													<TR class="koyu">
+														<TD nowrap="nowrap" align="left"><b>Orjinal Geçiş Id</b></TD>
+														<TD nowrap="nowrap" align="left"><b> : </b><span style="color: red;"> <h:outputText value="#{hareket.islem.orjinalId}" /></span></TD>
+													</TR>
+													<TR class="acik">
+														<TD nowrap="nowrap" align="left"><b>Orjinal Zamanı</b></TD>
+														<TD nowrap="nowrap" align="left"><b> : </b><span style="color: red;"> <h:outputText
+																	value="#{authenticatedUser.dateTimeLongFormatla(hareket.kgsZaman)}" /></span></TD>
+
+													</TR>
+												</ui:fragment>
+
+
+											</TABLE>
+										</DIV>
+									</rich:toolTip>
+								</ui:fragment>
+							</ui:fragment>
+
+						</rich:column>
+						 
+
+						<rich:column style="text-align:center;" >
+							<f:facet name="header">
+								<h:outputText value="KGS Şirket" />
+							</f:facet>
+							<ui:fragment rendered="#{hareket.kapiSirket != null}">
+								<h:outputText value="#{hareket.kapiSirket.aciklama}" />
+							</ui:fragment>
+						</rich:column>
+
+
+						<rich:column rendered="#{fazlaMesaiArgeRaporHome.toplamFazlamMesai != 0}" style="text-align:center;">
+							<f:facet name="header">
+								<h:outputText value="Fazla Çalışma (Saat)" />
+							</f:facet>
+
+							<ui:fragment
+								rendered="#{hareket.personelFazlaMesai != null and hareket.personelFazlaMesai.onaylandi and hareket.personelFazlaMesai.fazlaMesaiSaati != 0}">
+								<A href="#" id="fazlaMesaiSaati#{hareket.personelFazlaMesai.id}"><h:outputText
+										value="#{authenticatedUser.sayiFormatliGoster(hareket.personelFazlaMesai.fazlaMesaiSaati)} " /> </A>
+								<rich:toolTip for="fazlaMesaiSaati#{hareket.personelFazlaMesai.id}">
+									<DIV>
+										<TABLE>
+											<TR class="acik">
+												<TD nowrap="nowrap" align="left"><b>Onaylayan</b></TD>
+												<TD nowrap="nowrap" align="left"><b> : </b> <h:outputText value="#{hareket.personelFazlaMesai.olusturanUser.adSoyad }" /></TD>
+											</TR>
+											<TR class="koyu">
+												<TD nowrap="nowrap" align="left"><b>Onay Nedeni</b></TD>
+												<TD nowrap="nowrap" align="left"><b> : </b> <h:outputText value="#{hareket.personelFazlaMesai.fazlaMesaiOnayDurum.aciklama}" /> <ui:fragment
+														rendered="#{ortakIslemler.hasStringValue(hareket.personelFazlaMesai.nedenAciklama)}">
+														<br />[ #{hareket.personelFazlaMesai.nedenAciklama} ]</ui:fragment></TD>
+											</TR>
+											<TR class="acik">
+												<TD nowrap="nowrap" align="left"><b>Onay Zamanı</b></TD>
+												<TD nowrap="nowrap" align="left"><b> : </b> <h:outputText
+														value="#{authenticatedUser.dateTimeFormatla(hareket.personelFazlaMesai.olusturmaTarihi)}" /></TD>
+											</TR>
+											<ui:fragment rendered="#{hareket.personelFazlaMesai.fazlaMesaiTalep != null}">
+												<TR class="koyu">
+													<TD nowrap="nowrap" align="left"><b>Mesai Talep Id</b></TD>
+													<TD nowrap="nowrap" align="left"><b> : </b> <h:outputText value="#{hareket.personelFazlaMesai.fazlaMesaiTalep.id }" /></TD>
+												</TR>
+											</ui:fragment>
+										</TABLE>
+									</DIV>
+								</rich:toolTip>
+								<ui:fragment rendered="#{hareket.personelFazlaMesai.tatilDurum != null}">
+									<h:outputText title="Resmi Tatil" value="(*)" />
+								</ui:fragment>
+							</ui:fragment>
+
+						</rich:column>
+						<c:if test="#{authenticatedUser.admin or authenticatedUser.sistemYoneticisi or authenticatedUser.IK }">
+							<rich:column style="text-align:center;">
+								<f:facet name="header">
+									<h:outputText value="Oluşturulma Zamanı" />
+								</f:facet>
+								<h:outputText value="#{authenticatedUser.dateTimeFormatla(hareket.olusturmaZamani)}" />
+							</rich:column>
+						</c:if>
+						<f:facet name="footer">
+							<rich:datascroller renderIfSinglePage="false" maxPages="5" />
+						</f:facet>
+					</rich:dataTable>
+				</h:panelGrid>
+			</h:form>
+		</rich:modalPanel>
+
 
 
 	</ui:define>

@@ -25,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.log4j.Logger;
 import org.apache.poi.hssf.usermodel.HSSFCellStyle;
+import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.ClientAnchor;
@@ -62,6 +63,8 @@ import org.pdks.entity.PersonelDenklestirmeTasiyici;
 import org.pdks.entity.PersonelDinamikAlan;
 import org.pdks.entity.PersonelFazlaMesai;
 import org.pdks.entity.PersonelIzin;
+import org.pdks.entity.PersonelKGS;
+import org.pdks.entity.PersonelView;
 import org.pdks.entity.Sirket;
 import org.pdks.entity.Tanim;
 import org.pdks.entity.Tatil;
@@ -126,6 +129,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 	private List<AylikPuantaj> aylikPuantajList, onayList;
 
+	private List<HareketKGS> vardiyaHareketList = new ArrayList<HareketKGS>();
+
 	private List<DepartmanDenklestirmeDonemi> denklestirmeDonemiList;
 
 	private List<PersonelDenklestirme> baslikDenklestirmeDonemiList;
@@ -144,6 +149,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 	private TreeMap<String, Tatil> tatilGunleriMap;
 	private TreeMap<String, PersonelDinamikAlan> personelDinamikAlanMap;
+	private VardiyaGun seciliVardiyaGun;
 	private AylikPuantaj seciliAylikPuantaj;
 	private CalismaModeli seciliCalismaModeli;
 
@@ -1101,15 +1107,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			setAylikPuantajDefault(apSablon);
 
 			if (!personelDenklestirmeler.isEmpty()) {
-				List<String> calismaGunleri = new ArrayList<String>();
-				for (VardiyaHafta vh : apSablon.getVardiyaHaftaList()) {
-					for (VardiyaGun vg : vh.getVardiyaGunler()) {
-						if (vg.getArgeGun() != null && vg.getArgeGun().booleanValue())
-							calismaGunleri.add(vg.getVardiyaDateStr());
 
-					}
-
-				}
 				fazlaMesaiMap = ortakIslemler.getFazlaMesaiMap(session);
 				Map<String, String> requestHeaderMap = FacesContext.getCurrentInstance().getExternalContext().getRequestHeaderMap();
 				adres = requestHeaderMap.containsKey("host") ? requestHeaderMap.get("host") : "";
@@ -1119,13 +1117,18 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 				if (tatilGunleriMap == null || tatilGunleriMap.isEmpty() == false)
 					tatilGunleriMap = ortakIslemler.getTatilGunleri(null, ortakIslemler.tariheGunEkleCikar(cal, denklestirmeDonemi.getBaslangicTarih(), -1), ortakIslemler.tariheGunEkleCikar(cal, denklestirmeDonemi.getBitisTarih(), 1), session);
 				List<PersonelDenklestirmeTasiyici> list = null;
+				HashMap<Long, PersonelView> kgsPerList = new HashMap<Long, PersonelView>();
 				try {
 					denklestirmeDonemi.setPersonelDenklestirmeDonemMap(personelDenklestirmeDonemMap);
 					list = new ArrayList<PersonelDenklestirmeTasiyici>();
 					for (PersonelDenklestirme personelDenklestirme : personelDenklestirmeler) {
 						PersonelDenklestirmeTasiyici denklestirmeTasiyici = new PersonelDenklestirmeTasiyici();
 						denklestirmeTasiyici.setPersonelDenklestirme(personelDenklestirme);
-						denklestirmeTasiyici.setPersonel(personelDenklestirme.getPersonel());
+						Personel personel = personelDenklestirme.getPersonel();
+						PersonelKGS personelKGS = personel.getPersonelKGS();
+						kgsPerList.put(personelKGS.getId(), personelKGS.getPersonelView());
+						denklestirmeTasiyici.setPersonel(personel);
+
 						denklestirmeTasiyici.setCalismaModeli(personelDenklestirme.getCalismaModeli());
 						denklestirmeTasiyici.setDenklestirmeAy(denklestirmeAy);
 						list.add(denklestirmeTasiyici);
@@ -1138,6 +1141,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 					ex.printStackTrace();
 				}
 				HashMap<Long, Long> sirketMap = new HashMap<Long, Long>();
+				HashMap<Long, ArrayList<HareketKGS>> personelHareketMap = ortakIslemler.personelHareketleriGetir(kgsPerList, PdksUtil.tariheGunEkleCikar(denklestirmeDonemi.getBaslangicTarih(), -1), PdksUtil.tariheGunEkleCikar(denklestirmeDonemi.getBitisTarih(), 1), session);
+
 				if (list.size() > 1) {
 					list = PdksUtil.sortObjectStringAlanList(list, "getAdSoyad", null);
 					if (seciliEkSaha3Id == null) {
@@ -1187,6 +1192,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 					if (personel.getSskCikisTarihi().before(sonGun))
 						sonGun = personel.getSskCikisTarihi();
 					AylikPuantaj puantaj = new AylikPuantaj();
+					Long kgsId = personel.getPersonelKGS().getId();
+					List<HareketKGS> hareketKGSList = personelHareketMap.containsKey(kgsId) ? personelHareketMap.get(kgsId) : new ArrayList<HareketKGS>();
 					puantaj.setPdksPersonel(personel);
 					VardiyaPlan vardiyaPlan = new VardiyaPlan();
 					puantaj.setVardiyaPlan(vardiyaPlan);
@@ -1235,24 +1242,40 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						}
 						int cgsGun = cumartesiCalisiyor ? 1 : 0;
 
-						int resmiTatil = 0;
+						int resmiTatil = 0, fazlaGun = 0;
 						for (VardiyaGun vardiyaGun : vh.getVardiyaGunler()) {
 							String key = vardiyaGun.getVardiyaDateStr();
 							VardiyaGun vg = vmMap.get(vardiyaGun.getVardiyaDateStr());
 							Double normalSaat = 0.0d, dgsSuresi = 0.0d;
 							if (vg != null) {
+								vg.setHareketler(null);
+								vg.setGirisHareketleri(null);
+								vg.setCikisHareketleri(null);
+								vg.setArgeHareketler(null);
+								vg.setArgeGirisHareketleri(null);
+								vg.setArgeCikisHareketleri(null);
+								if (vg.getDurum()) {
+									for (Iterator iterator = hareketKGSList.iterator(); iterator.hasNext();) {
+										HareketKGS hareketKGS = (HareketKGS) iterator.next();
+										if (vg.addHareket(hareketKGS, false)) {
+											iterator.remove();
+										}
+									}
+								}
 								++cgsGun;
 								int dayOfWeek = PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK);
 								double gunSure = cm.getSaat(dayOfWeek);
 								puantaj.getVgMap().put(key, vg);
 								if (vg.getId() != null) {
-									if (vardiyaGun.getArgeGun().booleanValue() == false) {
+									if (vardiyaGun.getArgeGun() == null) {
 										if (vg.getCalismaSuresi() > 0.0d) {
-											// logger.info(key);
-											vardiyaGun.setArgeGun(true);
-											calismaGunleri.add(key);
+											vardiyaGun.setArgeGun(false);
+
 										}
+
 									}
+									if (vg.getCalismaSuresi() > 0.0d && vardiyaGun.getArgeGun() != null && vardiyaGun.getArgeGun().booleanValue() == false)
+										++fazlaGun;
 
 									VardiyaSaat vs = vg.getVardiyaSaat();
 									if (tatilGunleriMap.containsKey(key) && vg.getIzin() == null) {
@@ -1295,6 +1318,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							vardiyaHafta.getVardiyaGunler().add(vg);
 						}
 						if (dgSaatToplam > 0.0d) {
+							if (dgSaatToplam > toplamSaat)
+								dgSaatToplam = toplamSaat;
 							Double dgs = dgSaatToplam * 6.0d / toplamSaat;
 							int argeHaftaGun = dgs.intValue();
 							double kusurat = (dgs - argeHaftaGun) * 100.0d;
@@ -1305,6 +1330,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								double cgsSure = cgsGun * 0.5d * (toplamSaat / 6.0d);
 								if (dgSaatToplam > cgsSure)
 									argeHaftaGun += 2;
+								if (fazlaGun > 0)
+									argeHaftaGun -= fazlaGun;
 							}
 							if (argeHaftaGun > 7)
 								argeHaftaGun = 7;
@@ -1377,23 +1404,23 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		for (VardiyaHafta vh : aylikPuantajDefault.getVardiyaHaftaList()) {
 			for (Iterator iterator = vh.getVardiyaGunler().iterator(); iterator.hasNext();) {
 				VardiyaGun vg = (VardiyaGun) iterator.next();
-				if (vg.getArgeGun() == null || vg.getArgeGun().booleanValue() == false) {
+				if (vg.getArgeGun() == null) {
 					String key = vg.getVardiyaDateStr();
 					for (AylikPuantaj ap : puantajList) {
 						if (ap.getVgMap().containsKey(key))
 							ap.getVgMap().remove(key);
 						List<VardiyaHafta> vardiyaHaftaList = ap.getVardiyaPlan().getVardiyaHaftaList();
 						for (VardiyaHafta hafta : vardiyaHaftaList) {
- 							List<VardiyaGun> vardiyaGunler = hafta.getVardiyaGunler();
+							List<VardiyaGun> vardiyaGunler = hafta.getVardiyaGunler();
 							for (Iterator iterator2 = vardiyaGunler.iterator(); iterator2.hasNext();) {
 								VardiyaGun vardiyaGun = (VardiyaGun) iterator2.next();
-								if (key.equals(vardiyaGun.getVardiyaDateStr())) {
+								if (vardiyaGun == null || key.equals(vardiyaGun.getVardiyaDateStr())) {
 									iterator2.remove();
- 									break;
+									break;
 								}
 							}
- 						}
- 					}
+						}
+					}
 					iterator.remove();
 				}
 			}
@@ -1618,12 +1645,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			if (wb != null) {
 				String gorevYeriAciklama = (sirket != null ? "_" + (sirket.getSirketGrup() == null ? sirket.getAd() : sirket.getSirketGrup().getAciklama()) : "");
 				gorevYeriAciklama += (tesisId != null ? "_" + ortakIslemler.getSelectItemText(tesisId, tesisList) : "") + (seciliEkSaha3Id != null ? "_" + ortakIslemler.getSelectItemText(seciliEkSaha3Id, gorevYeriList) : "");
-				if (aylikVardiyaTabloHareketExcelDurum(false)) {
-					HashMap<String, Object> map = aylikVardiyaTabloHareketExcelParametre(gorevYeriAciklama);
-					map.put("wb", wb);
-					ortakIslemler.aylikVardiyaTabloHareketExcelOlustur(map, aylikPuantajList);
-
-				}
+				
 				ByteArrayOutputStream baosDosya = new ByteArrayOutputStream();
 				wb.write(baosDosya);
 				String dosyaAdi = "FazlaMesai" + gorevYeriAciklama + "_" + PdksUtil.convertToDateString(aylikPuantajDefault.getIlkGun(), "yyyyMM") + ".xlsx";
@@ -1666,6 +1688,29 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		setEkSahaListMap((HashMap<String, List<Tanim>>) sonucMap.get("ekSahaList"));
 		setEkSahaTanimMap((TreeMap<String, Tanim>) sonucMap.get("ekSahaTanimMap"));
 		bolumAciklama = (String) sonucMap.get("bolumAciklama");
+	}
+
+	/**
+	 * @param ap
+	 * @param data
+	 * @param arge
+	 * @return
+	 */
+	public String getVardiyaHareketler(AylikPuantaj ap, VardiyaGun data, boolean arge) {
+		if (vardiyaHareketList != null)
+			vardiyaHareketList.clear();
+		else
+			vardiyaHareketList = new ArrayList<HareketKGS>();
+		VardiyaGun vg = ap != null && data != null ? ap.getVardiyaGun(data) : null;
+		seciliVardiyaGun = vg;
+		if (vg != null) {
+			if (arge) {
+				if (vg.getArgeHareketler() != null)
+					vardiyaHareketList.addAll(vg.getArgeHareketler());
+			} else if (vg.getHareketler() != null)
+				vardiyaHareketList.addAll(vg.getHareketler());
+		}
+		return "";
 	}
 
 	/**
@@ -1836,6 +1881,109 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		map.put("aksamSaat", aksamSaat);
 		map.put("resmiTatilKanunenEklenenSureGoster", resmiTatilKanunenEklenenSureGoster);
 		return map;
+	}
+
+	/**
+	 * @param puantajList
+	 * @param wb
+	 * @param arge
+	 */
+	private void hareketExcelDevam(List<AylikPuantaj> puantajList, Workbook wb, boolean arge) {
+		Sheet sheet = ExcelUtil.createSheet(wb, (arge ? "Arge" : "Diğer") + " Giriş ve Çıkış Bilgisi", Boolean.TRUE);
+		CellStyle header = ExcelUtil.getStyleHeader(wb);
+		CellStyle styleOdd = ExcelUtil.getStyleOdd(null, wb);
+		CellStyle styleOddCenter = ExcelUtil.getStyleOdd(ExcelUtil.ALIGN_CENTER, wb);
+		CellStyle styleOddTimeStamp = ExcelUtil.getStyleOdd(ExcelUtil.FORMAT_DATETIME, wb);
+		CellStyle styleOddDate = ExcelUtil.getStyleOdd(ExcelUtil.FORMAT_DATE, wb);
+		XSSFCellStyle styleOddKapiBold = ExcelUtil.setBoldweight(ExcelUtil.getStyleOdd(ExcelUtil.FORMAT_DATE, wb), HSSFFont.BOLDWEIGHT_BOLD);
+		CellStyle styleEven = ExcelUtil.getStyleEven(null, wb);
+		CellStyle styleEvenCenter = ExcelUtil.getStyleEven(ExcelUtil.ALIGN_CENTER, wb);
+		CellStyle styleEvenTimeStamp = ExcelUtil.getStyleEven(ExcelUtil.FORMAT_DATETIME, wb);
+		CellStyle styleEvenDate = ExcelUtil.getStyleEven(ExcelUtil.FORMAT_DATE, wb);
+		XSSFCellStyle styleEvenKapiBold = ExcelUtil.setBoldweight(ExcelUtil.getStyleEven(ExcelUtil.FORMAT_DATE, wb), HSSFFont.BOLDWEIGHT_BOLD);
+		int row = 0;
+		int col = 0;
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue(ortakIslemler.sirketAciklama());
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue("Adı Soyadı");
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue(ortakIslemler.personelNoAciklama());
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue("Tarih");
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue("Giriş Kapi");
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue("Giriş Zaman");
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue("Çıkış Kapi");
+		ExcelUtil.getCell(sheet, row, col++, header).setCellValue("Çıkış Zaman");
+		boolean renk = true;
+		for (Iterator iterator = puantajList.iterator(); iterator.hasNext();) {
+			AylikPuantaj aylikPuantaj = (AylikPuantaj) iterator.next();
+			Personel personel = aylikPuantaj.getPdksPersonel();
+			String sirket = "";
+			try {
+				sirket = personel.getSirket().getAd();
+			} catch (Exception e1) {
+				sirket = "" + ortakIslemler.sirketAciklama() + " tanımsız";
+			}
+
+			for (VardiyaGun vg : aylikPuantaj.getVardiyalar()) {
+				if (vg.getVardiya() == null || vg.getDurum().booleanValue() == false)
+					continue;
+				List<HareketKGS> girisList = arge ? vg.getArgeGirisHareketleri() : vg.getGirisHareketleri();
+				List<HareketKGS> cikisList = arge ? vg.getArgeCikisHareketleri() : vg.getCikisHareketleri();
+				int girisAdet = girisList != null ? girisList.size() : 0;
+				int cikisAdet = cikisList != null ? cikisList.size() : 0;
+				if (girisAdet == 0 || girisAdet != cikisAdet)
+					continue;
+				CellStyle style = null, styleCenter = null, styleDate = null, styleKapi = null, styleTimeStamp = null;
+				if (renk) {
+
+					styleDate = styleOddDate;
+					style = styleOdd;
+					styleCenter = styleOddCenter;
+					styleKapi = styleOddKapiBold;
+					styleTimeStamp = styleOddTimeStamp;
+				} else {
+
+					styleDate = styleEvenDate;
+					style = styleEven;
+					styleCenter = styleEvenCenter;
+					styleKapi = styleEvenKapiBold;
+					styleTimeStamp = styleEvenTimeStamp;
+				}
+
+				renk = !renk;
+				for (int i = 0; i < girisAdet; i++) {
+
+					HareketKGS girisHareket = girisList.get(i), cikisHareket = cikisList.get(i);
+					row++;
+					col = 0;
+
+					try {
+						ExcelUtil.getCell(sheet, row, col++, style).setCellValue(sirket);
+						ExcelUtil.getCell(sheet, row, col++, style).setCellValue(personel.getAdSoyad());
+						ExcelUtil.getCell(sheet, row, col++, styleCenter).setCellValue(personel.getSicilNo());
+						ExcelUtil.getCell(sheet, row, col++, styleDate).setCellValue(vg.getVardiyaDate());
+
+						CellStyle kapiStyle = vg.getHareketDurum() ? style : styleKapi;
+						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(girisHareket.getKapiView().getAciklama());
+						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(girisHareket.getZaman());
+
+						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(cikisHareket.getKapiView().getAciklama());
+						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(cikisHareket.getZaman());
+
+					} catch (Exception e) {
+						logger.error("PDKS hata in : \n");
+						e.printStackTrace();
+						logger.error("PDKS hata out : " + e.getMessage());
+						logger.debug(row);
+
+					}
+
+				}
+
+			}
+
+		}
+		for (int i = 0; i < col; i++)
+			sheet.autoSizeColumn(i);
+
 	}
 
 	/**
@@ -2385,6 +2533,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 		}
 
+		hareketExcelDevam(list, wb, true);
+		hareketExcelDevam(list, wb, false);
 		return wb;
 
 	}
@@ -3810,5 +3960,21 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 	public void setYukseklik(Long yukseklik) {
 		this.yukseklik = yukseklik;
+	}
+
+	public List<HareketKGS> getVardiyaHareketList() {
+		return vardiyaHareketList;
+	}
+
+	public void setVardiyaHareketList(List<HareketKGS> vardiyaHareketList) {
+		this.vardiyaHareketList = vardiyaHareketList;
+	}
+
+	public VardiyaGun getSeciliVardiyaGun() {
+		return seciliVardiyaGun;
+	}
+
+	public void setSeciliVardiyaGun(VardiyaGun seciliVardiyaGun) {
+		this.seciliVardiyaGun = seciliVardiyaGun;
 	}
 }

@@ -256,7 +256,8 @@
 												</rich:toolTip></td>
 										</ui:fragment>
 										<ui:fragment rendered="#{ap.vardiyaGun.vardiya != null}">
-											<td class="rich-table-cell #{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}" style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment>
+											<td class="rich-table-cell #{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}"
+												style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment>
 													<DIV id="vardiya#{ap.vardiyaGun.vardiyaKeyStr}" align="center">
 														<ui:fragment rendered="#{ap.vardiyaGun.durum == false and ap.vardiyaGun.zamanGelmedi == false}">
 															<h:graphicImage value="/img/msgerror.png" style="border:0" reRender="editPanel" height="18" />
@@ -269,8 +270,15 @@
 																				value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaARGESuresi)}" /></b></SPAN>
 																</ui:fragment>
 																<ui:fragment rendered="#{ap.vardiyaGun.calismaNetSuresi le fazlaMesaiArgeRaporHome.denklestirmeAy.fazlaMesaiMaxSure}">
-																	<SPAN style="font-size: 12px; color: blue;"> <h:outputText
-																			value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaARGESuresi)}" /></SPAN>
+																	<SPAN style="font-size: 12px; color: blue;"> <ui:fragment rendered="#{ap.vardiyaGun.hareketler == null}">
+																			<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaARGESuresi)}" />
+																		</ui:fragment> <ui:fragment rendered="#{ap.vardiyaGun.hareketler != null}">
+																			<a4j:commandLink action="#{fazlaMesaiArgeRaporHome.getVardiyaHareketler(ap,vgPuantaj,true)}" 
+																				oncomplete="#{rich:component('hareketDetayPanel')}.show()" reRender="hareketDetayPanel">
+																				<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.calismaARGESuresi)}" />
+																			</a4j:commandLink>
+																		</ui:fragment>
+																	</SPAN>
 																</ui:fragment>
 
 															</ui:fragment>
@@ -303,15 +311,21 @@
 												</ui:fragment></td>
 
 
-											<td class="rich-table-cell #{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}" style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment
-													rendered="#{ap.vardiyaGun.dgsSuresi gt 0}">
+											<td class="rich-table-cell #{ap.vardiyaGun.getAylikClassAdi(ap.trClass)}"
+												style="text-align: center; width: autostretch; white-space: nowrap;"><ui:fragment rendered="#{ap.vardiyaGun.dgsSuresi gt 0}">
+													<DIV id="dgs#{ap.vardiyaGun.id}">
+														<ui:fragment rendered="#{ap.vardiyaGun.durum == true or ap.vardiyaGun.hareketler == null}">
+															<SPAN style="font-size: 12px; font-weight: bold;"> <ui:fragment rendered="#{ap.vardiyaGun.argeHareketler == null}">
+																	<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.dgsSuresi)}" />
+																</ui:fragment> <ui:fragment rendered="#{ap.vardiyaGun.argeHareketler != null}">
+																	<a4j:commandLink action="#{fazlaMesaiArgeRaporHome.getVardiyaHareketler(ap,vgPuantaj,false)}"  
+																		oncomplete="#{rich:component('hareketDetayPanel')}.show()" reRender="hareketDetayPanel">
+																		<h:outputText value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.dgsSuresi)}" />
+																	</a4j:commandLink>
+																</ui:fragment></SPAN>
 
-													<ui:fragment rendered="#{ap.vardiyaGun.durum == true or ap.vardiyaGun.hareketler == null}">
-
-														<SPAN style="font-size: 12px; font-weight: bold;"><h:outputText
-																value="#{authenticatedUser.sayiFormatliGoster(ap.vardiyaGun.dgsSuresi)}" /></SPAN>
-
-													</ui:fragment>
+														</ui:fragment>
+													</DIV>
 												</ui:fragment></td>
 										</ui:fragment>
 									</ui:fragment>
