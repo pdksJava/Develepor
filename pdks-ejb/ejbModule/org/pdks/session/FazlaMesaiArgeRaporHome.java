@@ -1648,6 +1648,9 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 	 */
 	private void hareketExcelDevam(List<AylikPuantaj> puantajList, Workbook wb, boolean arge) {
 		Sheet sheet = ExcelUtil.createSheet(wb, (arge ? "Arge" : "Diğer") + " Giriş ve Çıkış Bilgisi", Boolean.TRUE);
+		Drawing drawing = sheet.createDrawingPatriarch();
+		CreationHelper helper = wb.getCreationHelper();
+		ClientAnchor anchor = helper.createClientAnchor();
 		CellStyle header = ExcelUtil.getStyleHeader(wb);
 		CellStyle styleOdd = ExcelUtil.getStyleOdd(null, wb);
 		CellStyle styleOddCenter = ExcelUtil.getStyleOdd(ExcelUtil.ALIGN_CENTER, wb);
@@ -1726,28 +1729,29 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						ExcelUtil.getCell(sheet, row, col++, styleDate).setCellValue(vg.getVardiyaDate());
 						CellStyle kapiStyle = vg.getHareketDurum() ? style : styleKapi;
 						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(girisHareket.getKapiView().getAciklama());
-						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(arge ? girisHareket.getOrjinalZaman() : girisHareket.getZaman());
+						Cell giris = ExcelUtil.getCell(sheet, row, col++, styleTimeStamp);
+ 						giris.setCellValue(arge ? girisHareket.getOrjinalZaman() : girisHareket.getZaman());
+						if (arge == false && girisHareket.getOrjinalZaman() != null)
+							ExcelUtil.setCellComment(giris, anchor, helper, drawing, "Giriş Zaman : " + authenticatedUser.timeLongFormatla(girisHareket.getOrjinalZaman()));
 						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(cikisHareket.getKapiView().getAciklama());
-						ExcelUtil.getCell(sheet, row, col++, styleTimeStamp).setCellValue(arge ? cikisHareket.getOrjinalZaman() : cikisHareket.getZaman());
+						Cell cikis = ExcelUtil.getCell(sheet, row, col++, styleTimeStamp);
+						cikis.setCellValue(arge ? cikisHareket.getOrjinalZaman() : cikisHareket.getZaman());
+						if (arge == false && cikisHareket.getOrjinalZaman() != null)
+							ExcelUtil.setCellComment(cikis, anchor, helper, drawing, "Çıkış Zaman : " + authenticatedUser.timeLongFormatla(cikisHareket.getOrjinalZaman()));
 						if (arge) {
 							Date fark = new Date(cikisHareket.getOrjinalZaman().getTime() - girisHareket.getOrjinalZaman().getTime() - zoneFark);
 							String sure = styleTime != null ? PdksUtil.convertToDateString(fark, "HH:mm:ss") : "";
 							ExcelUtil.getCell(sheet, row, col++, styleCenter).setCellValue(sure);
 						}
-
-					} catch (Exception e) {
+ 					} catch (Exception e) {
 						logger.error("PDKS hata in : \n");
 						e.printStackTrace();
 						logger.error("PDKS hata out : " + e.getMessage());
 						logger.debug(row);
-
-					}
-
-				}
-
-			}
-
-		}
+ 					}
+ 				}
+ 			}
+ 		}
 		for (int i = 0; i < col; i++)
 			sheet.autoSizeColumn(i);
 
