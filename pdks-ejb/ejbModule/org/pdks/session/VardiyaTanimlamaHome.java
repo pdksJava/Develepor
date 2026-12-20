@@ -822,6 +822,8 @@ public class VardiyaTanimlamaHome extends EntityHome<DenklestirmeAy> implements 
 						cal.set(Calendar.YEAR, dm.getYil());
 						cal.set(Calendar.MONTH, dm.getAy() - 1);
 						cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
+						if (cal.get(Calendar.MONTH) == Calendar.DECEMBER)
+							cal.add(Calendar.DATE, -14);
 						int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
 						int fark = 0;
 						switch (dayOfWeek) {

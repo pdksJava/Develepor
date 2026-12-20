@@ -1421,6 +1421,10 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 				DenklestirmeTipi denklestirmeTipi = tipi1 != null ? DenklestirmeTipi.fromValue(tipi1) : DenklestirmeTipi.GECEN_AY_ODE;
 				ortakIslemler.odemeYuvarlamaGuncelle(puantajDenklestirmeList, session);
 				HashMap<Long, CalismaModeli> cmMap = new HashMap<Long, CalismaModeli>();
+				boolean baslangicDurum = false;
+				if (denklestirmeAy.getOtomatikOnayIKBaslangicTarih() != null)
+					baslangicDurum = toDay.after(denklestirmeAy.getOtomatikOnayIKBaslangicTarih());
+
 				for (Iterator iterator1 = puantajDenklestirmeList.iterator(); iterator1.hasNext();) {
 					AylikPuantaj puantaj = (AylikPuantaj) iterator1.next();
 					int yarimYuvarla = puantaj.getYarimYuvarla();
@@ -1809,7 +1813,8 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							puantajResmiTatil = PdksUtil.setSureDoubleTypeRounded(puantajResmiTatil, yarimYuvarla);
 
 					}
-					if (ayBitti || !denklestirmeAyDurum) {
+					 
+					if (ayBitti || !denklestirmeAyDurum || baslangicDurum) {
 						puantaj.setFazlaMesaiSure(personelDenklestirme.getOdenecekSure());
 						puantaj.setResmiTatilToplami(personelDenklestirme.getResmiTatilSure());
 						puantaj.setHaftaCalismaSuresi(personelDenklestirme.getHaftaCalismaSuresi());
