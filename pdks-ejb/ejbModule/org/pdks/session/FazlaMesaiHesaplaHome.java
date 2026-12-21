@@ -2162,7 +2162,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 									vardiyaGun.setFiiliHesapla(fazlaMesaiHesapla);
 									if (islemVardiya != null) {
 										if (vardiyaGun.getVardiyaDate().getTime() >= puantaj.getIlkGun().getTime() && vardiyaGun.getVardiyaDate().getTime() <= puantaj.getSonGun().getTime()) {
-
+											paramsMap.put("calismaModeli", puantaj.getCalismaModeli());
 											paramsMap.put("bugun", gunBas);
 											paramsMap.put("fazlaMesaiHesapla", fazlaMesaiHesapla);
 											paramsMap.put("aksamVardiyaSayisi", aksamVardiyaSayisi);
@@ -4732,6 +4732,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 	 */
 	private void vardiyaGunKontrol(AylikPuantaj islemPuantaj, VardiyaGun vGun, HashMap<String, Object> paramsMap) {
 		Date bugun = (Date) paramsMap.get("bugun");
+		CalismaModeli cm = paramsMap.containsKey("calismaModeli") ? (CalismaModeli) paramsMap.get("calismaModeli") : islemPuantaj.getCalismaModeli();
+
 		Boolean fazlaMesaiHesapla = (Boolean) paramsMap.get("fazlaMesaiHesapla");
 		Integer aksamVardiyaSayisi = (Integer) paramsMap.get("aksamVardiyaSayisi");
 		Double aksamVardiyaSaatSayisi = (Double) paramsMap.get("aksamVardiyaSaatSayisi");
@@ -4753,7 +4755,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 		Date aksamVardiyaBitisZamani = null, aksamVardiyaBaslangicZamani = null;
 		Vardiya vardiya = vGun.getVardiya();
 		String key1 = vGun.getVardiyaDateStr(), vardiyaKey = vGun.getVardiyaKeyStr();
-
+		if (vardiyaKey.endsWith("1221"))
+			logger.debug("");
 		if (denklestirmeAyDurum && vGun.getGecersizHareketler() != null) {
 			if (vGun.getFazlaMesailer() != null) {
 				for (Iterator iterator = vGun.getGecersizHareketler().iterator(); iterator.hasNext();) {
@@ -5365,7 +5368,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
 		if (denklestirmeAyDurum) {
-			ArrayList<HareketKGS> argeHareketler = vGun.getArgeHareketler();
+			ArrayList<HareketKGS> argeHareketler = cm != null && (cm.isArgemi() || cm.getArgeMesaiGoster()) ? vGun.getArgeHareketler() : null;
 			if (argeHareketler != null) {
 				int girisAdet = vGun.getArgeGirisHareketleri() != null ? vGun.getArgeGirisHareketleri().size() : 0;
 				int cikisAdet = vGun.getArgeCikisHareketleri() != null ? vGun.getArgeCikisHareketleri().size() : 0;
