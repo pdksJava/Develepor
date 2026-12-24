@@ -5375,6 +5375,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
 		if (denklestirmeAyDurum) {
+			if (key1.endsWith("1201"))
+				logger.debug("");
 			ArrayList<HareketKGS> argeHareketler = cm != null && (cm.isArgemi() || cm.getArgeMesaiGoster()) ? vGun.getArgeHareketler() : null;
 			if (argeHareketler != null) {
 				int girisAdet = vGun.getArgeGirisHareketleri() != null ? vGun.getArgeGirisHareketleri().size() : 0;
