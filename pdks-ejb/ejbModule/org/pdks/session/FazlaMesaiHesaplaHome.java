@@ -3415,7 +3415,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						}
 						if (testDurum)
 							logger.info("fillPersonelDenklestirmeDevam 6200 " + PdksUtil.getCurrentTimeStampStr());
-
+						if (authenticatedUser.isAdmin() == false)
+							argeGoster = false;
 						argeTableGoster = argeGoster;
 						colSpan = 1;
 						rowSpan = 1;
@@ -3861,6 +3862,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 	 */
 	private void argeDGSSureGuncelle(VardiyaGun vg, VardiyaSaat vs) {
 		Double dgsSuresi = vg.getDgsSuresi(), izinSuresi = 0.0d;
+		String key = vg.getVardiyaDateStr();
 		if ((vg.getDurum() || vg.getHareketler() == null)) {
 			if (vg.getIzinler() != null) {
 				for (PersonelIzin personelIzin : vg.getIzinler()) {
@@ -3872,8 +3874,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 					}
 				}
 			}
-			if (vg.getVardiyaDateStr().endsWith("1205"))
-				logger.debug("");
+
 			if (seciliCalismaModeli.isArgeKartGirisi()) {
 				Vardiya vardiya = vg.getVardiya();
 				if (vardiya != null && vardiya.isCalisma()) {
@@ -3919,14 +3920,20 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 
 							}
 						}
-						if (toplamArge < vg.getCalismaSuresi()) {
-							dgsSuresi = toplamArge;
-							if (seciliCalismaModeli.getArgeMesaiGoster() == false)
-								vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
+						if (key.endsWith("1201"))
+							logger.debug("");
+						int dayOfWeek = PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK);
+						double sure = seciliCalismaModeli.getSaat(dayOfWeek);
+						if (toplamArge < sure) {
+							dgsSuresi = sure - toplamArge;
+							// if (seciliCalismaModeli.getArgeMesaiGoster() == false)
+							// vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
 						} else {
-							dgsSuresi = vg.getCalismaSuresi();
-							vg.setCalismaSuresi(0.0d);
+							toplamArge = sure;
+							dgsSuresi = 0.0d;
 						}
+
+						// logger.info(key + " : " + toplamArge + " / " + dgsSuresi);
 
 					}
 

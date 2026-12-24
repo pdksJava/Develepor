@@ -21623,8 +21623,8 @@ public class OrtakIslemler implements Serializable {
 											fazlaMesaiMaxSure = radyolojiKatsayi;
 									}
 									double gunMesaiMaxSure = pdksVardiyaGun.isAksamVardiyaMaxCalismaVar() == false || fazlaMesaiMaxSure < 7.5d ? fazlaMesaiMaxSure : 7.5d;
-//									if (key.endsWith("1125"))
-//										logger.debug(toplamCalismaSure + " " + gunMesaiMaxSure + " " + maxSureDurum);
+									// if (key.endsWith("1125"))
+									// logger.debug(toplamCalismaSure + " " + gunMesaiMaxSure + " " + maxSureDurum);
 									if (pdksVardiyaGun.isFcsDahil() && toplamCalismaSure > gunMesaiMaxSure && maxSureDurum) {
 										double fark = 0;
 										if (pdksVardiyaGun.getResmiTatilSure() > 0) {
@@ -22322,12 +22322,15 @@ public class OrtakIslemler implements Serializable {
 			for (String key : ciftHareketMap.keySet()) {
 				if (mesaiVar == false) {
 					HareketKGS hareketKGS = map.containsKey(key) ? map.get(key) : null;
-					if (hareketKGS != null && hareketKGS.getId() != null && hareketKGS.getHareketTableId() != null) {
-						if (hareketKGS.getId().startsWith(HareketKGS.GIRIS_ISLEM_YAPAN_SIRKET_KGS))
-							kgsIdList.add(hareketKGS.getHareketTableId());
-						else if (hareketKGS.getId().startsWith(HareketKGS.GIRIS_ISLEM_YAPAN_SIRKET_PDKS))
-							pdksIdList.add(hareketKGS.getHareketTableId());
+					Kapi kapi = hareketKGS.getKapiKGS() != null ? hareketKGS.getKapiKGS().getKapi() : null;
+					if (kapi == null || kapi.isArgeMi() == false) {
+						if (hareketKGS != null && hareketKGS.getId() != null && hareketKGS.getHareketTableId() != null) {
+							if (hareketKGS.getId().startsWith(HareketKGS.GIRIS_ISLEM_YAPAN_SIRKET_KGS))
+								kgsIdList.add(hareketKGS.getHareketTableId());
+							else if (hareketKGS.getId().startsWith(HareketKGS.GIRIS_ISLEM_YAPAN_SIRKET_PDKS))
+								pdksIdList.add(hareketKGS.getHareketTableId());
 
+						}
 					}
 				}
 				map.remove(key);

@@ -1223,13 +1223,17 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							VardiyaGun vg = vmMap.get(vardiyaGun.getVardiyaDateStr());
 							Double normalSaat = 0.0d, dgsSuresi = 0.0d;
 							if (vg != null) {
+								int dayOfWeek = vg.getVardiyaDate() != null ? PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
+								double gunSure = cm.getSaat(dayOfWeek);
 								vg.setHareketler(null);
 								vg.setGirisHareketleri(null);
 								vg.setCikisHareketleri(null);
 								vg.setArgeHareketler(null);
 								vg.setArgeGirisHareketleri(null);
 								vg.setArgeCikisHareketleri(null);
+
 								if (vg.getDurum()) {
+
 									for (Iterator iterator = hareketKGSList.iterator(); iterator.hasNext();) {
 										HareketKGS hareketKGS = (HareketKGS) iterator.next();
 										if (vg.addHareket(hareketKGS, Boolean.TRUE)) {
@@ -1238,8 +1242,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 									}
 								}
 								++cgsGun;
-								int dayOfWeek = PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK);
-								double gunSure = cm.getSaat(dayOfWeek);
+
 								puantaj.getVgMap().put(key, vg);
 								if (vg.getId() != null) {
 									if (vardiyaGun.getArgeGun() == null) {
@@ -1270,23 +1273,18 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 											}
 										}
 									} else if (vs != null) {
-										normalSaat = vs.getCalismaSuresi();
-										dgsSuresi = vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d;
+
+										dgsSuresi = gunSure - (vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d);
+										normalSaat = gunSure - dgsSuresi;
 									}
-									puantaj.getVardiyalar().add(vg);
 
 								}
 							}
 
-							if (cm.getArgeMesaiGoster()) {
-								double normalYerdekiSure = normalSaat - dgsSuresi;
-								// normalSaat = normalYerdekiSure;
-								normalSaat = dgsSuresi;
-								dgsSuresi = normalYerdekiSure;
-							}
 							if (vg != null) {
 								vg.setDgsSuresi(dgsSuresi);
 								vg.setCalismaSuresi(normalSaat);
+//								logger.info(key + " : " + normalSaat + " / " + dgsSuresi);
 							}
 							kusuratliSGKHaftalikToplamCalismaSaati += normalSaat + dgsSuresi;
 							dgSaatToplam += dgsSuresi;
@@ -1730,7 +1728,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						CellStyle kapiStyle = vg.getHareketDurum() ? style : styleKapi;
 						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(girisHareket.getKapiView().getAciklama());
 						Cell giris = ExcelUtil.getCell(sheet, row, col++, styleTimeStamp);
- 						giris.setCellValue(arge ? girisHareket.getOrjinalZaman() : girisHareket.getZaman());
+						giris.setCellValue(arge ? girisHareket.getOrjinalZaman() : girisHareket.getZaman());
 						if (arge == false && girisHareket.getOrjinalZaman() != null)
 							ExcelUtil.setCellComment(giris, anchor, helper, drawing, "Giriş Zaman : " + authenticatedUser.timeLongFormatla(girisHareket.getOrjinalZaman()));
 						ExcelUtil.getCell(sheet, row, col++, kapiStyle).setCellValue(cikisHareket.getKapiView().getAciklama());
@@ -1743,15 +1741,15 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							String sure = styleTime != null ? PdksUtil.convertToDateString(fark, "HH:mm:ss") : "";
 							ExcelUtil.getCell(sheet, row, col++, styleCenter).setCellValue(sure);
 						}
- 					} catch (Exception e) {
+					} catch (Exception e) {
 						logger.error("PDKS hata in : \n");
 						e.printStackTrace();
 						logger.error("PDKS hata out : " + e.getMessage());
 						logger.debug(row);
- 					}
- 				}
- 			}
- 		}
+					}
+				}
+			}
+		}
 		for (int i = 0; i < col; i++)
 			sheet.autoSizeColumn(i);
 
