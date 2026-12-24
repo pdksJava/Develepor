@@ -1813,7 +1813,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							puantajResmiTatil = PdksUtil.setSureDoubleTypeRounded(puantajResmiTatil, yarimYuvarla);
 
 					}
-					 
+
 					if (ayBitti || !denklestirmeAyDurum || baslangicDurum) {
 						puantaj.setFazlaMesaiSure(personelDenklestirme.getOdenecekSure());
 						puantaj.setResmiTatilToplami(personelDenklestirme.getResmiTatilSure());
@@ -1931,7 +1931,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						}
 					}
 				}
-				argeTableGoster = argeGoster;
+
 				colSpan = 1;
 				rowSpan = 1;
 
@@ -2266,7 +2266,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		for (Iterator iterator = list.iterator(); iterator.hasNext();) {
 			PersonelDenklestirme personelDenklestirme = (PersonelDenklestirme) iterator.next();
 			CalismaModeli cm = personelDenklestirme.getCalismaModeli();
-			if (cm == null || cm.isArgemi() || !personelDenklestirme.isDenklestirmeDurum())
+			if (cm == null || (cm.isArgemi() && cm.isArgeMesaiGostersin() == false) || !personelDenklestirme.isDenklestirmeDurum())
 				iterator.remove();
 		}
 		fields = null;
@@ -2976,7 +2976,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			if (personel == null || PdksUtil.hasStringValue(personel.getSicilNo()) == false)
 				continue;
 			CalismaModeli calismaModeli = aylikPuantaj.getCalismaModeli();
-			boolean arge = calismaModeli.isArgemi();
+			boolean arge = false;
 
 			boolean hataVar = aylikPuantaj.isFazlaMesaiHesapla() == false;
 			PersonelDenklestirme personelDenklestirme = aylikPuantaj.getPersonelDenklestirme();

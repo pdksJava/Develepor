@@ -16932,14 +16932,17 @@ public class OrtakIslemler implements Serializable {
 							vg.setHaftaTatiliFazlaMesaiBasDakika(deger.intValue());
 						}
 					}
-
+					BigDecimal yarimYuvarla = null;
 					if (yuvarlamaKatSayiOku && veriKatSayiVar(yuvarlamaMap, sirketId, tesisId, vardiyaId, str)) {
-						BigDecimal deger = getKatSayiVeriMap(yuvarlamaMap, sirketId, tesisId, vardiyaId, str);
-						if (deger != null) {
-							katSayiMap.put(PuantajKatSayiTipi.AYLIK_YUVARLAMA_TIPI.value(), deger);
-							vg.setYarimYuvarla(deger.intValue());
-						}
+						yarimYuvarla = getKatSayiVeriMap(yuvarlamaMap, sirketId, tesisId, vardiyaId, str);
+
 					}
+					if (yarimYuvarla == null)
+						yarimYuvarla = new BigDecimal(PdksUtil.getYarimYuvarlaLast());
+
+					katSayiMap.put(PuantajKatSayiTipi.AYLIK_YUVARLAMA_TIPI.value(), yarimYuvarla);
+					vg.setYarimYuvarla(yarimYuvarla.intValue());
+
 					if (fazlaMesaiYuvarlamaKontrolEt && veriKatSayiVar(fazlaMesaiYuvarlamaMap, sirketId, tesisId, vardiyaId, str)) {
 						BigDecimal deger = getKatSayiVeriMap(fazlaMesaiYuvarlamaMap, sirketId, tesisId, vardiyaId, str);
 						if (deger != null) {
@@ -23636,7 +23639,7 @@ public class OrtakIslemler implements Serializable {
 			denklestirmeTasiyici.setToplamRaporIzni(0);
 			denklestirmeTasiyici.setCheckBoxDurum(Boolean.TRUE);
 			if (calismaModeli.isArgemi()) {
-				denklestirmeTasiyici.setYarimYuvarla(-1);
+				// denklestirmeTasiyici.setYarimYuvarla(-1);
 			}
 			double maxSure = 0;
 			int gunSayisi = 0;
@@ -23659,8 +23662,8 @@ public class OrtakIslemler implements Serializable {
 					if (vardiyaGun.isAyinGunu())
 						vardiyaGun.setCalismaModeli(calismaModeli);
 					if (calismaModeli.isArgemi()) {
-						vardiyaGun.setYarimYuvarla(-1);
-						vardiyaGun.setFazlaMesaiYuvarla(-1);
+						// vardiyaGun.setYarimYuvarla(-1);
+						// vardiyaGun.setFazlaMesaiYuvarla(-1);
 					}
 				}
 

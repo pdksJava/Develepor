@@ -412,7 +412,8 @@ public class VardiyaGun extends BaseObject {
 
 	public void setHareketHatali(boolean value) {
 		if (value) {
-			logger.debug(getVardiyaKeyStr());
+			if (this.getVardiyaDateStr().endsWith("1219"))
+				logger.debug(getVardiyaKeyStr());
 		}
 		this.hareketHatali = value;
 	}
@@ -481,7 +482,7 @@ public class VardiyaGun extends BaseObject {
 
 	public void setCalismaSuresi(double value) {
 
-		if (this.getVardiyaDateStr().endsWith("1201"))
+		if (this.getVardiyaDateStr().endsWith("1214"))
 			if (value != 0.0d) {
 				logger.debug("setCalismaSuresi " + value);
 			}
@@ -490,7 +491,7 @@ public class VardiyaGun extends BaseObject {
 
 	@Transient
 	public void addCalismaSuresi(double value) {
-		if (this.getVardiyaDateStr().endsWith("1116")) {
+		if (this.getVardiyaDateStr().endsWith("1214")) {
 			if (value != 0.0d)
 				logger.debug("addCalismaSuresi " + value);
 		}
@@ -863,7 +864,7 @@ public class VardiyaGun extends BaseObject {
 						if (hh) {
 							logger.debug(getVardiyaKeyStr() + " " + hareket.getId() + " " + hareket.getZaman());
 						}
-						setHareketHatali(hh);
+						// setHareketHatali(hh);
 					}
 					argeHareketler.add(hareket);
 					if (hareketDuzelt) {
@@ -2323,10 +2324,10 @@ public class VardiyaGun extends BaseObject {
 
 	public void setCalismaModeli(CalismaModeli value) {
 		if (value != null) {
-			if (value.isArgemi()) {
-				this.yarimYuvarla = -1;
-				this.fazlaMesaiYuvarla = -1;
-			}
+//			if (value.isArgemi()) {
+//				this.yarimYuvarla = -1;
+//				this.fazlaMesaiYuvarla = -1;
+//			}
 		}
 		this.calismaModeli = value;
 	}
@@ -2417,15 +2418,21 @@ public class VardiyaGun extends BaseObject {
 
 	@Transient
 	public int getYarimYuvarla() {
-		if (calismaModeli != null && (calismaModeli.isArgemi() || calismaModeli.getGunlukSaatKatSayi() != 1))
+		if (this.getVardiyaDateStr().endsWith("1214"))  
+			logger.debug(yarimYuvarla);
+		 
+		if (calismaModeli != null && calismaModeli.getGunlukSaatKatSayi() != 1)
 			yarimYuvarla = -1;
 		return yarimYuvarla;
 	}
 
-	public void setYarimYuvarla(int yarimYuvarla) {
-		if (calismaModeli == null || (calismaModeli.isArgemi() == false && calismaModeli.getGunlukSaatKatSayi() == 1)) {
-			this.yarimYuvarla = yarimYuvarla;
-			this.setFazlaMesaiYuvarla(yarimYuvarla);
+	public void setYarimYuvarla(int value) {
+		if (this.getVardiyaDateStr().endsWith("1214")) {
+			logger.debug(value);
+		}
+		if (calismaModeli == null || (calismaModeli.getGunlukSaatKatSayi() == 1)) {
+			this.yarimYuvarla = value;
+			this.fazlaMesaiYuvarla = value;
 		} else {
 			this.yarimYuvarla = -1;
 			this.fazlaMesaiYuvarla = -1;

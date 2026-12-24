@@ -1543,7 +1543,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 							iterator.remove();
 
 					}
-					Date sonCikisZamani = null;
+					Date sonCikisZamani = null, simdikiZaman = bugun;
 					Date gunBas = PdksUtil.getDate(bugun);
 					Calendar cal = Calendar.getInstance();
 					if (seciliEkSaha3Id != null) {
@@ -2030,8 +2030,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 							puantaj.setSablonAylikPuantaj(aylikPuantajSablon);
 							puantaj.setFazlaMesaiHesapla(Boolean.FALSE);
 							CalismaModeli calismaModeli = puantaj.getCalismaModeli();
-//							if (!argeGoster)
-//								argeGoster = calismaModeli != null && calismaModeli.isArgemi();
+							// if (!argeGoster)
+							// argeGoster = calismaModeli != null && calismaModeli.isArgemi();
 							boolean argeModel = calismaModeli.isArgemi() || calismaModeli.getArgeMesaiGoster();
 							if (calismaModeli != null && calismaModeli.getId() != null)
 								cmMap.put(calismaModeli.getId(), calismaModeli);
@@ -2164,6 +2164,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 										if (vardiyaGun.getVardiyaDate().getTime() >= puantaj.getIlkGun().getTime() && vardiyaGun.getVardiyaDate().getTime() <= puantaj.getSonGun().getTime()) {
 											paramsMap.put("calismaModeli", puantaj.getCalismaModeli());
 											paramsMap.put("bugun", gunBas);
+											paramsMap.put("simdikiZaman", simdikiZaman);
 											paramsMap.put("fazlaMesaiHesapla", fazlaMesaiHesapla);
 											paramsMap.put("aksamVardiyaSayisi", aksamVardiyaSayisi);
 											paramsMap.put("aksamVardiyaSaatSayisi", aksamVardiyaSaatSayisi);
@@ -3202,13 +3203,13 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 											logger.debug("");
 										personelDenklestirme.setDurum(sonDurum);
 									}
-									if (calismaModeli.isArgemi()) {
-										personelDenklestirme.setDgSaatToplami(puantaj.getDgSaatToplami());
-										personelDenklestirme.setPlanlanSure(puantaj.getSaatToplami() + puantaj.getDgSaatToplami());
-										personelDenklestirme.setOdenenSure(0.0d);
-										personelDenklestirme.setDevredenSure(0.0d);
-									} else
-										personelDenklestirme.setDgSaatToplami(0.0d);
+									// if (calismaModeli.isArgemi()) {
+									// personelDenklestirme.setDgSaatToplami(puantaj.getDgSaatToplami());
+									// personelDenklestirme.setPlanlanSure(puantaj.getSaatToplami() + puantaj.getDgSaatToplami());
+									// personelDenklestirme.setOdenenSure(0.0d);
+									// personelDenklestirme.setDevredenSure(0.0d);
+									// } else
+									// personelDenklestirme.setDgSaatToplami(0.0d);
 									if (personelDenklestirme.isGuncellendi()) {
 										personelDenklestirme.setAksamVardiyaSaatSayisi(aksamVardiyaSaatSayisi);
 										personelDenklestirme.setAksamVardiyaSayisi(aksamVardiyaSayisi.doubleValue());
@@ -3415,8 +3416,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						}
 						if (testDurum)
 							logger.info("fillPersonelDenklestirmeDevam 6200 " + PdksUtil.getCurrentTimeStampStr());
-//						if (authenticatedUser.isAdmin() == false)
-//							argeGoster = false;
+						// if (authenticatedUser.isAdmin() == false)
+						// argeGoster = false;
 						argeTableGoster = argeGoster;
 						colSpan = 1;
 						rowSpan = 1;
@@ -4771,7 +4772,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 	 * @param paramsMap
 	 */
 	private void vardiyaGunKontrol(AylikPuantaj islemPuantaj, VardiyaGun vGun, HashMap<String, Object> paramsMap) {
-		Date bugun = (Date) paramsMap.get("bugun");
+		Date bugun = (Date) paramsMap.get("bugun"), simdikiZaman = (Date) paramsMap.get("simdikiZaman");
 		CalismaModeli cm = paramsMap.containsKey("calismaModeli") ? (CalismaModeli) paramsMap.get("calismaModeli") : islemPuantaj.getCalismaModeli();
 
 		Boolean fazlaMesaiHesapla = (Boolean) paramsMap.get("fazlaMesaiHesapla");
@@ -4795,7 +4796,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 		Date aksamVardiyaBitisZamani = null, aksamVardiyaBaslangicZamani = null;
 		Vardiya vardiya = vGun.getVardiya();
 		String key1 = vGun.getVardiyaDateStr(), vardiyaKey = vGun.getVardiyaKeyStr();
-		if (vardiyaKey.endsWith("1221"))
+		if (key1.endsWith("1219"))
 			logger.debug("");
 		if (denklestirmeAyDurum && vGun.getGecersizHareketler() != null) {
 			if (vGun.getFazlaMesailer() != null) {
@@ -4824,10 +4825,10 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			sutIzniGoster = true;
 			islemPuantaj.setSutIzniDurumu(true);
 		}
-//		if (islemPuantaj.getCalismaModeli() != null && islemPuantaj.getCalismaModeli().isArgemi()) {
-//			argeGoster = true;
-//
-//		}
+		// if (islemPuantaj.getCalismaModeli() != null && islemPuantaj.getCalismaModeli().isArgemi()) {
+		// argeGoster = true;
+		//
+		// }
 
 		if (vardiya.isIzin()) {
 			izinGoster = true;
@@ -5408,30 +5409,37 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
 		if (denklestirmeAyDurum) {
-			if (key1.endsWith("1201"))
+			if (key1.endsWith("1222"))
 				logger.debug("");
-			ArrayList<HareketKGS> argeHareketler = cm != null && (cm.isArgemi() || cm.getArgeMesaiGoster()) ? vGun.getArgeHareketler() : null;
-			if (argeHareketler != null) {
-				int girisAdet = vGun.getArgeGirisHareketleri() != null ? vGun.getArgeGirisHareketleri().size() : 0;
-				int cikisAdet = vGun.getArgeCikisHareketleri() != null ? vGun.getArgeCikisHareketleri().size() : 0;
-				boolean hareketHatali = argeHareketler.size() % 2 == 1 || girisAdet != cikisAdet;
-				if (hareketHatali == false) {
-					boolean girisDurum = true;
-					for (HareketKGS hareketKGS : argeHareketler) {
-						Kapi kapi = hareketKGS.getKapiKGS().getKapi();
-						if (kapi == null || kapi.isCikisKapi() == girisDurum) {
-							hareketHatali = true;
-							break;
-						}
-						girisDurum = !girisDurum;
-					}
-				}
-				if (hareketHatali) {
-					vGun.setHareketHatali(hareketHatali);
+			int dayOfWeek = vGun.getVardiyaDate() != null ? PdksUtil.getDateField(vGun.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
+			double gunSure = cm.getSaat(dayOfWeek);
+			if (gunSure > 0.0d) {
 
-					vGun.setFazlaMesaiOnayla(null);
+				ArrayList<HareketKGS> argeHareketler = cm != null && (cm.isArgemi() || cm.getArgeMesaiGoster()) ? vGun.getArgeHareketler() : null;
+
+				if (argeHareketler != null) {
+					int girisAdet = vGun.getArgeGirisHareketleri() != null ? vGun.getArgeGirisHareketleri().size() : 0;
+					int cikisAdet = vGun.getArgeCikisHareketleri() != null ? vGun.getArgeCikisHareketleri().size() : 0;
+					boolean hareketHatali = argeHareketler.size() % 2 == 1 || girisAdet != cikisAdet;
+					if (hareketHatali == false) {
+						boolean girisDurum = true;
+						for (HareketKGS hareketKGS : argeHareketler) {
+							Kapi kapi = hareketKGS.getKapiKGS().getKapi();
+							if (kapi == null || kapi.isCikisKapi() == girisDurum) {
+								hareketHatali = true;
+								break;
+							}
+							girisDurum = !girisDurum;
+						}
+					}
+					if (hareketHatali) {
+						vGun.setHareketHatali(hareketHatali);
+						if (islemVardiya.getVardiyaTelorans2BitZaman().before(simdikiZaman))
+							fazlaMesaiHesapla = false;
+						vGun.setFazlaMesaiOnayla(null);
+					}
+					kapiArgeGirisGetir(vGun, vardiyaPlanKey);
 				}
-				kapiArgeGirisGetir(vGun, vardiyaPlanKey);
 			}
 		}
 		paramsMap.put("fazlaMesaiHesapla", fazlaMesaiHesapla);
@@ -6893,7 +6901,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			CalismaModeli calismaModeli = aylikPuantaj.getPersonelDenklestirme().getCalismaModeliAy() != null ? aylikPuantaj.getPersonelDenklestirme().getCalismaModeli() : null;
 			if (calismaModeli == null)
 				calismaModeli = personel.getCalismaModeli();
-			boolean arge = calismaModeli.isArgemi();
+			boolean arge = calismaModeli.isArgemi() && false;
 			if (arge)
 				denklestirmeVar = false;
 			PersonelKGS personelKGS = personel.getPersonelKGS();

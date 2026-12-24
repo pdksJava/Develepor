@@ -865,7 +865,7 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 						if (pd.getSonDurum().equals(Boolean.TRUE) && (eksikCalisanVeriGetir != null && eksikCalisanVeriGetir)) {
 							double normalSaat = 0.0d, planlananSaaat = 0.0d;
 							CalismaModeli cm = pd.getCalismaModeli();
-							if (cm != null && cm.isArgemi() == false) {
+							if (cm != null ) {
 								try {
 									normalSaat = pd.getHesaplananSure().doubleValue();
 								} catch (Exception e) {
