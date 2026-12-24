@@ -1284,7 +1284,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							if (vg != null) {
 								vg.setDgsSuresi(dgsSuresi);
 								vg.setCalismaSuresi(normalSaat);
-//								logger.info(key + " : " + normalSaat + " / " + dgsSuresi);
+								// logger.info(key + " : " + normalSaat + " / " + dgsSuresi);
 							}
 							kusuratliSGKHaftalikToplamCalismaSaati += normalSaat + dgsSuresi;
 							dgSaatToplam += dgsSuresi;
@@ -1690,6 +1690,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 			for (VardiyaGun vg : aylikPuantaj.getVardiyalar()) {
 				if (vg.getVardiya() == null || vg.getDurum().booleanValue() == false)
 					continue;
+				Vardiya vardiya = vg.getIslemVardiya();
 				List<HareketKGS> girisList = arge ? vg.getArgeGirisHareketleri() : vg.getGirisHareketleri();
 				List<HareketKGS> cikisList = arge ? vg.getArgeCikisHareketleri() : vg.getCikisHareketleri();
 				int girisAdet = girisList != null ? girisList.size() : 0;
@@ -1714,9 +1715,28 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 				}
 
 				renk = !renk;
+				Date vardiyaBasZaman = vardiya.getVardiyaBasZaman(), vardiyaBitZaman = vardiya.getVardiyaBitZaman();
 				for (int i = 0; i < girisAdet; i++) {
 
 					HareketKGS girisHareket = girisList.get(i), cikisHareket = cikisList.get(i);
+					if (arge) {
+ 						Date girisZaman = girisHareket != null ? ortakIslemler.getSaniyeSifirla(girisHareket.getOrjinalZaman(), vg) : null;
+						Date cikisZaman = cikisHareket != null ? ortakIslemler.getSaniyeSifirla(cikisHareket.getOrjinalZaman(), vg) : null;
+						if (girisZaman == null || cikisZaman == null)
+							continue;
+						if (girisZaman.before(vardiyaBasZaman))
+							girisZaman = vardiyaBasZaman;
+						else if (girisZaman.after(vardiyaBitZaman))
+							girisZaman = vardiyaBitZaman;
+
+						if (cikisZaman.before(vardiyaBasZaman))
+							cikisZaman = vardiyaBasZaman;
+						else if (cikisZaman.after(vardiyaBitZaman))
+							cikisZaman = vardiyaBitZaman;
+						if (cikisZaman.after(girisZaman) == false)
+							continue;
+
+					}
 					row++;
 					col = 0;
 

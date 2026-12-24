@@ -2030,8 +2030,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 							puantaj.setSablonAylikPuantaj(aylikPuantajSablon);
 							puantaj.setFazlaMesaiHesapla(Boolean.FALSE);
 							CalismaModeli calismaModeli = puantaj.getCalismaModeli();
-							if (!argeGoster)
-								argeGoster = calismaModeli != null && calismaModeli.isArgemi();
+//							if (!argeGoster)
+//								argeGoster = calismaModeli != null && calismaModeli.isArgemi();
 							boolean argeModel = calismaModeli.isArgemi() || calismaModeli.getArgeMesaiGoster();
 							if (calismaModeli != null && calismaModeli.getId() != null)
 								cmMap.put(calismaModeli.getId(), calismaModeli);
@@ -3415,8 +3415,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						}
 						if (testDurum)
 							logger.info("fillPersonelDenklestirmeDevam 6200 " + PdksUtil.getCurrentTimeStampStr());
-						if (authenticatedUser.isAdmin() == false)
-							argeGoster = false;
+//						if (authenticatedUser.isAdmin() == false)
+//							argeGoster = false;
 						argeTableGoster = argeGoster;
 						colSpan = 1;
 						rowSpan = 1;
@@ -4824,10 +4824,10 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			sutIzniGoster = true;
 			islemPuantaj.setSutIzniDurumu(true);
 		}
-		if (islemPuantaj.getCalismaModeli() != null && islemPuantaj.getCalismaModeli().isArgemi()) {
-			argeGoster = true;
-
-		}
+//		if (islemPuantaj.getCalismaModeli() != null && islemPuantaj.getCalismaModeli().isArgemi()) {
+//			argeGoster = true;
+//
+//		}
 
 		if (vardiya.isIzin()) {
 			izinGoster = true;
