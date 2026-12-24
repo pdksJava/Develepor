@@ -3862,7 +3862,10 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 	 */
 	private void argeDGSSureGuncelle(VardiyaGun vg, VardiyaSaat vs) {
 		Double dgsSuresi = vg.getDgsSuresi(), izinSuresi = 0.0d;
+		int dayOfWeek = vg.getVardiyaDate() != null ? PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
+		double gunSure = seciliCalismaModeli.getSaat(dayOfWeek);
 		String key = vg.getVardiyaDateStr();
+		Vardiya vardiya = vg.getIslemVardiya();
 		if ((vg.getDurum() || vg.getHareketler() == null)) {
 			if (vg.getIzinler() != null) {
 				for (PersonelIzin personelIzin : vg.getIzinler()) {
@@ -3876,7 +3879,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			}
 
 			if (seciliCalismaModeli.isArgeKartGirisi()) {
-				Vardiya vardiya = vg.getVardiya();
+
 				if (vardiya != null && vardiya.isCalisma()) {
 					if (vs.getNormalSure() < 0.0d)
 						vs.setNormalSure(vardiya.getNetCalismaSuresi());
@@ -3897,7 +3900,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 				}
 			} else if (seciliCalismaModeli.isArgeManuelGirisi() || seciliCalismaModeli.getArgeMesaiGoster()) {
 				dgsSuresi = 0.0d;
-				if (vg.getCalismaSuresi() > 0.0d) {
+				if (vg.getCalismaSuresi() > 0.0d && gunSure > 0.0d) {
 					ArrayList<HareketKGS> girisHareketleri = vg.getGirisHareketleri() != null && seciliCalismaModeli.getArgeMesaiGoster().booleanValue() == false ? new ArrayList<HareketKGS>(vg.getGirisHareketleri()) : new ArrayList<HareketKGS>();
 					ArrayList<HareketKGS> cikisHareketleri = vg.getCikisHareketleri() != null && seciliCalismaModeli.getArgeMesaiGoster().booleanValue() == false ? new ArrayList<HareketKGS>(vg.getCikisHareketleri()) : new ArrayList<HareketKGS>();
 					if (vg.getArgeGirisHareketleri() != null)
@@ -3906,13 +3909,26 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						cikisHareketleri.addAll(vg.getArgeCikisHareketleri());
 
 					if (cikisHareketleri.size() > 0 && cikisHareketleri.size() == girisHareketleri.size()) {
-
+						Date vardiyaBasZaman = vardiya.getVardiyaBasZaman(), vardiyaBitZaman = vardiya.getVardiyaBitZaman();
 						double toplamArge = 0.0d;
 						for (int i = 0; i < girisHareketleri.size(); i++) {
 							HareketKGS girisHareket = girisHareketleri.get(i), cikisHareket = cikisHareketleri.get(i);
+							if (girisHareket == null || cikisHareket == null)
+								continue;
 							if (girisHareket.getKapiKGS().getKapi().isArgeMi() || cikisHareket.getKapiKGS().getKapi().isArgeMi()) {
-								Date girisZaman = girisHareket != null ? ortakIslemler.getSaniyeSifirla(girisHareket.getZaman(), vg) : null;
-								Date cikisZaman = cikisHareket != null ? ortakIslemler.getSaniyeSifirla(cikisHareket.getZaman(), vg) : null;
+								Date girisZaman = girisHareket != null ? ortakIslemler.getSaniyeSifirla(girisHareket.getOrjinalZaman(), vg) : null;
+								Date cikisZaman = cikisHareket != null ? ortakIslemler.getSaniyeSifirla(cikisHareket.getOrjinalZaman(), vg) : null;
+								if (girisZaman == null || cikisZaman == null)
+									continue;
+								if (girisZaman.before(vardiyaBasZaman))
+									girisZaman = vardiyaBasZaman;
+								else if (girisZaman.after(vardiyaBitZaman))
+									girisZaman = vardiyaBitZaman;
+
+								if (cikisZaman.before(vardiyaBasZaman))
+									cikisZaman = vardiyaBasZaman;
+								else if (cikisZaman.after(vardiyaBitZaman))
+									cikisZaman = vardiyaBitZaman;
 								if (cikisZaman.after(girisZaman)) {
 									double saatFarki = PdksUtil.getSaatFarki(cikisZaman, girisZaman);
 									toplamArge += saatFarki;
@@ -3922,14 +3938,13 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						}
 						if (key.endsWith("1201"))
 							logger.debug("");
-						int dayOfWeek = PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK);
-						double sure = seciliCalismaModeli.getSaat(dayOfWeek);
-						if (toplamArge < sure) {
-							dgsSuresi = sure - toplamArge;
+						 
+						if (toplamArge < gunSure) {
+							dgsSuresi = gunSure - toplamArge;
 							// if (seciliCalismaModeli.getArgeMesaiGoster() == false)
 							// vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
 						} else {
-							toplamArge = sure;
+							toplamArge = gunSure;
 							dgsSuresi = 0.0d;
 						}
 
