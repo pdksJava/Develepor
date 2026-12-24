@@ -25947,6 +25947,8 @@ public class OrtakIslemler implements Serializable {
 			String donem = denklestirmeAy != null ? String.valueOf(denklestirmeAy.getYil() * 100 + denklestirmeAy.getAy()) : null;
 			for (Iterator<VardiyaGun> iterator = vardiyaGunList.iterator(); iterator.hasNext();) {
 				VardiyaGun vardiyaGun = iterator.next();
+				if (calismaModeliAy != null)
+					vardiyaGun.setCalismaModeli(calismaModeliAy.getCalismaModeli());
 				vardiyaGun.setFiiliHesapla(Boolean.TRUE);
 				vardiyaGun.setZamanGelmedi(Boolean.FALSE);
 				// Fazla mesailer vardiya gününe ekleniyor

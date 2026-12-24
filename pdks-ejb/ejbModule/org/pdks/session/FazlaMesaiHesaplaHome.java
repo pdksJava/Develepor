@@ -5395,9 +5395,10 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 				}
 				if (hareketHatali) {
 					vGun.setHareketHatali(hareketHatali);
-					kapiArgeGirisGetir(vGun, vardiyaPlanKey);
+
 					vGun.setFazlaMesaiOnayla(null);
 				}
+				kapiArgeGirisGetir(vGun, vardiyaPlanKey);
 			}
 		}
 		paramsMap.put("fazlaMesaiHesapla", fazlaMesaiHesapla);

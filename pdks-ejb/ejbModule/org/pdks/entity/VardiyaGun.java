@@ -579,7 +579,7 @@ public class VardiyaGun extends BaseObject {
 	public boolean addHareket(HareketKGS hareket, boolean hareketDuzelt) {
 		boolean durum = Boolean.FALSE, devam = Boolean.TRUE;
 		Date zaman1 = PdksUtil.tariheGunEkleCikar(this.getVardiyaDate(), -2);
-		boolean argeDurum = calismaModeli != null && calismaModeli.isArgemi();
+		boolean argeDurum = calismaModeli != null && (calismaModeli.isArgemi() || calismaModeli.getArgeMesaiGoster());
 		try {
 			Date tarihHareket = PdksUtil.getDate(PdksUtil.tariheGunEkleCikar(hareket.getZaman(), -1)), sonCalismaTarihi = PdksUtil.getDate(hareket.getPersonel().getPdksPersonel().getSskCikisTarihi());
 			devam = PdksUtil.tarihKarsilastirNumeric(sonCalismaTarihi, tarihHareket) != -1;
