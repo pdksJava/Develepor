@@ -3866,7 +3866,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 		double gunSure = seciliCalismaModeli.getSaat(dayOfWeek);
 		String key = vg.getVardiyaDateStr();
 		Vardiya vardiya = vg.getIslemVardiya();
-		if ((vg.getDurum() || vg.getHareketler() == null)) {
+
+		if (vg.getDurum() || vg.getHareketler() == null) {
 			if (vg.getIzinler() != null) {
 				for (PersonelIzin personelIzin : vg.getIzinler()) {
 					IzinTipi izinTipi = personelIzin.getIzinTipi();
@@ -3879,7 +3880,6 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			}
 
 			if (seciliCalismaModeli.isArgeKartGirisi()) {
-
 				if (vardiya != null && vardiya.isCalisma()) {
 					if (vs.getNormalSure() < 0.0d)
 						vs.setNormalSure(vardiya.getNetCalismaSuresi());
@@ -3900,6 +3900,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 				}
 			} else if (seciliCalismaModeli.isArgeManuelGirisi() || seciliCalismaModeli.getArgeMesaiGoster()) {
 				dgsSuresi = 0.0d;
+				List<HareketKGS> hareketler = vg.getArgeHareketler();
+
 				if (vg.getCalismaSuresi() > 0.0d && gunSure > 0.0d) {
 					ArrayList<HareketKGS> girisHareketleri = vg.getGirisHareketleri() != null && seciliCalismaModeli.getArgeMesaiGoster().booleanValue() == false ? new ArrayList<HareketKGS>(vg.getGirisHareketleri()) : new ArrayList<HareketKGS>();
 					ArrayList<HareketKGS> cikisHareketleri = vg.getCikisHareketleri() != null && seciliCalismaModeli.getArgeMesaiGoster().booleanValue() == false ? new ArrayList<HareketKGS>(vg.getCikisHareketleri()) : new ArrayList<HareketKGS>();
@@ -3909,6 +3911,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						cikisHareketleri.addAll(vg.getArgeCikisHareketleri());
 
 					if (cikisHareketleri.size() > 0 && cikisHareketleri.size() == girisHareketleri.size()) {
+						List<String> idList = new ArrayList<String>();
 						Date vardiyaBasZaman = vardiya.getVardiyaBasZaman(), vardiyaBitZaman = vardiya.getVardiyaBitZaman();
 						double toplamArge = 0.0d;
 						for (int i = 0; i < girisHareketleri.size(); i++) {
@@ -3932,13 +3935,28 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 								if (cikisZaman.after(girisZaman)) {
 									double saatFarki = PdksUtil.getSaatFarki(cikisZaman, girisZaman);
 									toplamArge += saatFarki;
+								} else {
+									if (girisHareket.getId() != null)
+										idList.add(girisHareket.getId());
+									if (cikisHareket.getId() != null)
+										idList.add(cikisHareket.getId());
 								}
 
 							}
+
 						}
+						if (idList.isEmpty() == false && hareketler != null) {
+							for (Iterator iterator = hareketler.iterator(); iterator.hasNext();) {
+								HareketKGS hareketKGS = (HareketKGS) iterator.next();
+								if (hareketKGS.getId() != null && idList.contains(hareketKGS.getId()))
+									iterator.remove();
+
+							}
+						}
+						idList = null;
 						if (key.endsWith("1201"))
 							logger.debug("");
-						 
+
 						if (toplamArge < gunSure) {
 							dgsSuresi = gunSure - toplamArge;
 							// if (seciliCalismaModeli.getArgeMesaiGoster() == false)
