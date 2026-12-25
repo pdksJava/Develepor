@@ -675,12 +675,12 @@ public class VardiyaGun extends BaseObject {
 			if (argeAyir == false) {
 				if (hareketler == null) {
 					hareketler = new ArrayList<HareketKGS>();
-					setHareketHatali(kapi.isCikisKapi());
+					// setHareketHatali(kapi.isCikisKapi());
 				}
 			} else {
 				if (argeHareketler == null) {
 					argeHareketler = new ArrayList<HareketKGS>();
-					setHareketHatali(kapi.isCikisKapi());
+					// setHareketHatali(kapi.isCikisKapi());
 				}
 			}
 			KapiSirket kapiSirket = hareket.getKapiView().getKapiKGS() != null ? hareket.getKapiView().getKapiKGS().getKapiSirket() : null;
@@ -974,7 +974,7 @@ public class VardiyaGun extends BaseObject {
 
 	@Transient
 	public Boolean getHareketDurum() {
-		if (vardiyaDateStr.endsWith("0502"))
+		if (vardiyaDateStr.endsWith("1219"))
 			logger.debug("");
 		boolean hareketDurum = (hareketler == null || !hareketHatali);
 		if (hareketDurum && hareketler != null)
@@ -2324,10 +2324,10 @@ public class VardiyaGun extends BaseObject {
 
 	public void setCalismaModeli(CalismaModeli value) {
 		if (value != null) {
-//			if (value.isArgemi()) {
-//				this.yarimYuvarla = -1;
-//				this.fazlaMesaiYuvarla = -1;
-//			}
+			// if (value.isArgemi()) {
+			// this.yarimYuvarla = -1;
+			// this.fazlaMesaiYuvarla = -1;
+			// }
 		}
 		this.calismaModeli = value;
 	}
@@ -2418,9 +2418,9 @@ public class VardiyaGun extends BaseObject {
 
 	@Transient
 	public int getYarimYuvarla() {
-		if (this.getVardiyaDateStr().endsWith("1214"))  
+		if (this.getVardiyaDateStr().endsWith("1214"))
 			logger.debug(yarimYuvarla);
-		 
+
 		if (calismaModeli != null && calismaModeli.getGunlukSaatKatSayi() != 1)
 			yarimYuvarla = -1;
 		return yarimYuvarla;

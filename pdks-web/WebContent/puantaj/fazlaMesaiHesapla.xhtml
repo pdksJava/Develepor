@@ -586,11 +586,10 @@
 						<rich:dataTable rowClasses="acik,koyu" value="#{fazlaMesaiHesaplaHome.seciliVardiyaGun.argeHareketler}" var="hareket" rows="30" rowKeyVar="row">
 							<f:facet name="header">
 								<ui:fragment>
-									<h:outputText
-										value="ARGE Giriş Çıkış Hareketleri [ #{fazlaMesaiHesaplaHome.seciliVardiyaGun.pdksPersonel.ekSaha3.aciklama} #{fazlaMesaiHesaplaHome.seciliVardiyaGun.pdksPersonel.ekSaha4.aciklama}  ]" />
-									<ui:fragment rendered="#{authenticatedUser.admin}">
+									<h:outputText value="AR-GE Giriş Çıkış Hareketleri" />
+									<ui:fragment rendered="#{fazlaMesaiHesaplaHome.seciliVardiyaGun.dgsSuresi gt 0}">
 										<br></br>
-										<h:outputText value="Plan Id : #{fazlaMesaiHesaplaHome.seciliVardiyaGun.id}" />
+										<h:outputText value="AR-GE Saat : #{authenticatedUser.sayiFormatliGoster(fazlaMesaiHesaplaHome.seciliVardiyaGun.dgsSuresi)}" />
 									</ui:fragment>
 								</ui:fragment>
 							</f:facet>

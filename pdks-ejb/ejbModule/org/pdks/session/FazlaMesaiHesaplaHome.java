@@ -4984,7 +4984,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			Tatil tatil = vGun.getTatil() != null ? vGun.getTatil().getOrjTatil() : null;
 			PersonelIzin personelIzin = vGun.getIzin();
 			Boolean izinli = vGun.isIzinli();
-
+			if (key1.endsWith("1219"))
+				logger.debug("");
 			Personel personel = vGun.getPersonel();
 			vGun.setAksamVardiyaSaatSayisi(0d);
 			vGun.setLinkAdresler(null);
@@ -5409,8 +5410,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
 		if (denklestirmeAyDurum) {
-			if (key1.endsWith("1222"))
-				logger.debug("");
+			
 			int dayOfWeek = vGun.getVardiyaDate() != null ? PdksUtil.getDateField(vGun.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
 			double gunSure = cm.getSaat(dayOfWeek);
 			if (gunSure > 0.0d) {
@@ -5433,10 +5433,11 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						}
 					}
 					if (hareketHatali) {
-						vGun.setHareketHatali(hareketHatali);
-						if (islemVardiya.getVardiyaTelorans2BitZaman().before(simdikiZaman))
+ 						if (islemVardiya.getVardiyaTelorans2BitZaman().before(simdikiZaman)) {
+							vGun.setHareketHatali(hareketHatali);
 							fazlaMesaiHesapla = false;
-						vGun.setFazlaMesaiOnayla(null);
+							vGun.setFazlaMesaiOnayla(null);
+						}
 					}
 					kapiArgeGirisGetir(vGun, vardiyaPlanKey);
 				}
