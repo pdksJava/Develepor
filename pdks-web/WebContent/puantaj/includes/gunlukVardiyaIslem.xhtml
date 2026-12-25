@@ -6,7 +6,7 @@
 
 
 	<ui:fragment rendered="#{vardiyaGun.vardiya == null}">
-		<td colspan="#{fazlaMesaiHesaplaHome.colSpan}" align="center" class="off" style="width: 20px" id="istifa#{vardiyaGun.vardiyaKeyStr}"><ui:fragment
+		<td colspan="#{fazlaMesaiHesaplaHome.colSpan}" align="center" class="rich-table-cell off" style="width: 20px" id="istifa#{vardiyaGun.vardiyaKeyStr}"><ui:fragment
 				rendered="#{vardiyaGun.calismayiBirakti}">-
 																<rich:toolTip for="istifa#{vardiyaGun.vardiyaKeyStr}">
 					<SPAN style="color: black"> <B>İSTİFA</B>
@@ -22,7 +22,7 @@
 	</ui:fragment>
 	<ui:fragment rendered="#{vardiyaGun.vardiya != null}">
 		<td colspan="#{fazlaMesaiHesaplaHome.seciliCalismaModeli.argemi ? 1 : fazlaMesaiHesaplaHome.colSpan }" align="center"
-			class="#{vardiyaGun.getAylikClassAdi(aylikPuantaj.trClass)}" style="width: 20px;" id="vardiya#{vardiyaGun.vardiyaKeyStr}"><h:panelGrid
+			class="rich-table-cell #{vardiyaGun.getAylikClassAdi(aylikPuantaj.trClass)}" style="width: 20px;" id="vardiya#{vardiyaGun.vardiyaKeyStr}"><h:panelGrid
 				id="veri" style="#{vardiyaGun.manuelGirisHTML}">
 				<DIV>
 					<ui:fragment rendered="#{vardiyaGun.hareketDurum == false}">
