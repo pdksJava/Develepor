@@ -1273,8 +1273,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 											}
 										}
 									} else if (vs != null) {
-
-										dgsSuresi = gunSure - (vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d);
+ 										dgsSuresi = gunSure - (vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d);
 										normalSaat = gunSure - dgsSuresi;
 									}
 

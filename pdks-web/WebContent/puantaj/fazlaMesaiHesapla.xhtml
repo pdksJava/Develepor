@@ -587,7 +587,7 @@
 							<f:facet name="header">
 								<ui:fragment>
 									<h:outputText value="AR-GE Giriş Çıkış Hareketleri" />
-									<ui:fragment rendered="#{fazlaMesaiHesaplaHome.seciliVardiyaGun.dgsSuresi gt 0}">
+									<ui:fragment rendered="#{fazlaMesaiHesaplaHome.seciliVardiyaGun.dgsSuresi gt 0 and (authenticatedUser.admin or authenticatedUser.sistemYoneticisi)}">
 										<br></br>
 										<h:outputText value="AR-GE Saat : #{authenticatedUser.sayiFormatliGoster(fazlaMesaiHesaplaHome.seciliVardiyaGun.dgsSuresi)}" />
 									</ui:fragment>

@@ -88,6 +88,8 @@ public class VardiyaSaat extends BasePDKSObject implements Serializable, Cloneab
 	public void setDgsSuresi(Double value) {
 		if (!guncellendi) {
 			String key = vg != null ? vg.getVardiyaKeyStr() : "";
+			if (key.endsWith("1202"))
+				logger.debug(value);
 			this.setGuncellendi(PdksUtil.isDoubleDegisti(value, dgsSuresi));
 			if (guncellendi && vg != null)
 				logger.debug(id + " " + key + " " + dgsSuresi + " - " + vg.getDgsSuresi());

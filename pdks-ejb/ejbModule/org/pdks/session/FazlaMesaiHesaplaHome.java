@@ -2429,10 +2429,11 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 											saatYedek.setGuncellendi(vardiyaSaat.getId() == null);
 											if (vardiyaSaat.getId() == null || islemVardiya.isIcapVardiyasi() == false) {
 												logger.debug(vardiyaGun.getVardiyaKeyStr() + " " + saatYedek.getCalismaSuresi() + " " + vardiyaSaat.getCalismaSuresi());
-												vardiyaSaat.setResmiTatilKanunenEklenenSure(vardiyaGun.getResmiTatilKanunenEklenenSure());
-												vardiyaSaat.setResmiTatilSure(vardiyaGun.getResmiTatilSure());
-												vardiyaSaat.setAksamVardiyaSaatSayisi(vardiyaGun.getAksamKatSayisi());
-												vardiyaSaat.setIcapciMesaiSaat(vardiyaGun.getIcapciMesaiSaat());
+												saatYedek.setResmiTatilKanunenEklenenSure(vardiyaGun.getResmiTatilKanunenEklenenSure());
+												saatYedek.setResmiTatilSure(vardiyaGun.getResmiTatilSure());
+												saatYedek.setAksamVardiyaSaatSayisi(vardiyaGun.getAksamKatSayisi());
+												saatYedek.setIcapciMesaiSaat(vardiyaGun.getIcapciMesaiSaat());
+												saatYedek.setDgsSuresi(vardiyaGun.getDgsSuresi());
 												if (saatYedek.isGuncellendi() || vardiyaSaat.getId() == null) {
 													saatYedek.setGuncellemeTarihi(new Date());
 													// logger.info(vardiyaGun.getVardiyaKeyStr() + " " + vardiyaSaat.getId() + " " + vardiyaSaat.getCalismaSuresi());
@@ -3862,12 +3863,14 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 	 * @param vardiyaSaat
 	 */
 	private void argeDGSSureGuncelle(VardiyaGun vg, VardiyaSaat vs) {
+		double dgsSuresiOnceki = vg.getDgsSuresi() != null ? vg.getDgsSuresi().doubleValue() : 0.0d;
 		Double dgsSuresi = vg.getDgsSuresi(), izinSuresi = 0.0d;
 		int dayOfWeek = vg.getVardiyaDate() != null ? PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
 		double gunSure = seciliCalismaModeli.getSaat(dayOfWeek);
 		String key = vg.getVardiyaDateStr();
 		Vardiya vardiya = vg.getIslemVardiya();
-
+		if (key.endsWith("1202"))
+			logger.debug("");
 		if (vg.getDurum() || vg.getHareketler() == null) {
 			if (vg.getIzinler() != null) {
 				for (PersonelIzin personelIzin : vg.getIzinler()) {
@@ -3880,7 +3883,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 				}
 			}
 
-			if (seciliCalismaModeli.isArgeKartGirisi()) {
+			if (seciliCalismaModeli.isArgeKartGirisi() && seciliCalismaModeli.isArgeMesaiGostersin() == false) {
 				if (vardiya != null && vardiya.isCalisma()) {
 					if (vs.getNormalSure() < 0.0d)
 						vs.setNormalSure(vardiya.getNetCalismaSuresi());
@@ -3964,7 +3967,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 							// vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
 						} else {
 							toplamArge = gunSure;
-							dgsSuresi = 0.0d;
+							dgsSuresi = gunSure;
 						}
 
 						// logger.info(key + " : " + toplamArge + " / " + dgsSuresi);
@@ -3980,6 +3983,13 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			if (vg.getVardiya().isIcapVardiyasi() == false)
 				vs.setCalismaSuresi(vg.getCalismaSuresi());
 		}
+		if (key.endsWith("1202"))
+			logger.debug("");
+		if (PdksUtil.isDoubleDegisti(dgsSuresiOnceki, dgsSuresi)) {
+			vs.setGuncellendi(true);
+			vg.setGuncellendi(true);
+		}
+
 		vs.setDgsSuresi(dgsSuresi);
 		vg.setDgsSuresi(dgsSuresi);
 	}
@@ -5410,7 +5420,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
 		if (denklestirmeAyDurum) {
-			
+
 			int dayOfWeek = vGun.getVardiyaDate() != null ? PdksUtil.getDateField(vGun.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
 			double gunSure = cm.getSaat(dayOfWeek);
 			if (gunSure > 0.0d) {
@@ -5433,7 +5443,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 						}
 					}
 					if (hareketHatali) {
- 						if (islemVardiya.getVardiyaTelorans2BitZaman().before(simdikiZaman)) {
+						if (islemVardiya.getVardiyaTelorans2BitZaman().before(simdikiZaman)) {
 							vGun.setHareketHatali(hareketHatali);
 							fazlaMesaiHesapla = false;
 							vGun.setFazlaMesaiOnayla(null);
