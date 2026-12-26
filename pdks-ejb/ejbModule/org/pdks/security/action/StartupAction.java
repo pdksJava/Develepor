@@ -392,6 +392,11 @@ public class StartupAction implements Serializable {
 		}
 		logger.info("Sistem verileri yukleniyor in " + PdksUtil.getCurrentTimeStampStr());
 		fillParameter(session, lockVar);
+		if (parameterMap != null && parameterMap.containsKey("serverTimeUpdateFromDB")) {
+			OrtakIslemler ortakIslemler = new OrtakIslemler();
+			ortakIslemler.sistemSaatiGuncelle(pdksEntityController, session);
+			ortakIslemler = null;
+		}
 		try {
 			List<Notice> noticeList = pdksEntityController.getSQLParamByAktifFieldList(Notice.TABLE_NAME, Notice.COLUMN_NAME_ADI, NoteTipi.ANA_SAYFA.value(), Notice.class, session);
 			Notice notice = null;
@@ -838,11 +843,7 @@ public class StartupAction implements Serializable {
 				logger.error("PDKS hata out : " + e.getMessage());
 			}
 		PdksUtil.setSicilNoUzunluk(sicilNoUzunluk);
-		if (parameterMap.containsKey("serverTimeUpdateFromDB")) {
-			OrtakIslemler ortakIslemler = new OrtakIslemler();
-			ortakIslemler.sistemSaatiGuncelle(pdksEntityController, session);
-			ortakIslemler = null;
-		}
+
 		fillSirketList(session);
 		setHelpDeskParametre(session, pmMap);
 		fillRaporRole(session);
