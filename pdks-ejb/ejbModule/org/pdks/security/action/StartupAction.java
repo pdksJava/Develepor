@@ -391,12 +391,7 @@ public class StartupAction implements Serializable {
 				session = PdksUtil.getSession(entityManager, user == null || user.isLogin() == false);
 		}
 		logger.info("Sistem verileri yukleniyor in " + PdksUtil.getCurrentTimeStampStr());
-		fillParameter(session, lockVar);
-		if (parameterMap != null && parameterMap.containsKey("serverTimeUpdateFromDB")) {
-			OrtakIslemler ortakIslemler = new OrtakIslemler();
-			ortakIslemler.sistemSaatiGuncelle(pdksEntityController, session);
-			ortakIslemler = null;
-		}
+		fillParameterBasla(session, lockVar, user == null);
 		try {
 			List<Notice> noticeList = pdksEntityController.getSQLParamByAktifFieldList(Notice.TABLE_NAME, Notice.COLUMN_NAME_ADI, NoteTipi.ANA_SAYFA.value(), Notice.class, session);
 			Notice notice = null;
@@ -469,6 +464,14 @@ public class StartupAction implements Serializable {
 	 * @param lockVar
 	 */
 	public void fillParameter(Session session, boolean lockVar) {
+		fillParameterBasla(session, lockVar, false);
+	}
+
+	/**
+	 * @param session
+	 * @param lockVar
+	 */
+	public void fillParameterBasla(Session session, boolean lockVar, boolean ilkYukleme) {
 		HashMap fields = new HashMap();
 		List<Parameter> parameterList = null;
 		try {
@@ -843,7 +846,11 @@ public class StartupAction implements Serializable {
 				logger.error("PDKS hata out : " + e.getMessage());
 			}
 		PdksUtil.setSicilNoUzunluk(sicilNoUzunluk);
-
+		if (parameterMap.containsKey("serverTimeUpdateFromDB")) {
+			OrtakIslemler ortakIslemler = new OrtakIslemler();
+			ortakIslemler.sistemSaatiGuncelle(ilkYukleme, pdksEntityController, session);
+			ortakIslemler = null;
+		}
 		fillSirketList(session);
 		setHelpDeskParametre(session, pmMap);
 		fillRaporRole(session);

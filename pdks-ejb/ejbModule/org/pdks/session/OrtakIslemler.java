@@ -1425,9 +1425,11 @@ public class OrtakIslemler implements Serializable {
 	}
 
 	/**
+	 * @param ilkYukleme
+	 * @param entityController
 	 * @param session
 	 */
-	public void sistemSaatiGuncelle(PdksEntityController entityController, Session session) {
+	public void sistemSaatiGuncelle(boolean ilkYukleme, PdksEntityController entityController, Session session) {
 		if (PdksUtil.getTestSunucuDurum() || PdksUtil.getCanliSunucuDurum()) {
 			if (entityController == null)
 				entityController = pdksEntityController;
@@ -1446,7 +1448,8 @@ public class OrtakIslemler implements Serializable {
 					String cmd = strList.size() == 2 ? PdksUtil.replaceAllManuel(strList.get(1), "$tarih", replace) : "date -s '" + replace + "'";
 					List<String> cmdList = PdksUtil.executeCommand(cmd, true);
 					for (String string : cmdList) {
-						logger.info(string);
+						if (ilkYukleme)
+							logger.info(string);
 						if (authenticatedUser != null) {
 							PdksUtil.addMessageAvailableInfo(string);
 						}
