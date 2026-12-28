@@ -817,7 +817,7 @@ public class VardiyaTanimlamaHome extends EntityHome<DenklestirmeAy> implements 
 				if (!bakiyeSifirlaDurum)
 					bakiyeSifirlaDurum = dm.getBakiyeSifirlaDurum() != null && dm.getBakiyeSifirlaDurum();
 				if (dm.getDurum()) {
-					if (dm.getOtomatikOnayIKTarih() != null && dm.getOtomatikOnayIKTarih().after(bugun) && dm.getOtomatikOnayIKBaslangicTarih() == null) {
+					if ((dm.getOtomatikOnayIKTarih() != null && dm.getOtomatikOnayIKTarih().after(bugun)) || dm.getOtomatikOnayIKBaslangicTarih() == null) {
 						logger.debug("");
 						cal.set(Calendar.YEAR, dm.getYil());
 						cal.set(Calendar.MONTH, dm.getAy() - 1);
