@@ -1252,6 +1252,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 										}
 
 									}
+									if (key.endsWith("1231"))
+										logger.debug("");
 									if (vg.getCalismaSuresi() > 0.0d && vardiyaGun.getArgeGun() != null && vardiyaGun.getArgeGun().booleanValue() == false)
 										++fazlaGun;
 
@@ -1273,7 +1275,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 											}
 										}
 									} else if (vs != null) {
- 										dgsSuresi = gunSure - (vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d);
+										dgsSuresi = gunSure - (vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d);
 										normalSaat = gunSure - dgsSuresi;
 									}
 
@@ -1295,7 +1297,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							Double dgs = dgSaatToplam * 6.0d / toplamSaat;
 							int argeHaftaGun = dgs.intValue();
 							double kusurat = (dgs - argeHaftaGun) * 100.0d;
-							if (kusurat >= 50.0d)
+							if (kusurat >= 50.0d && haftaSonuCalisiyor)
 								++argeHaftaGun;
 
 							if (haftaSonuCalisiyor) {
@@ -1719,7 +1721,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 					HareketKGS girisHareket = girisList.get(i), cikisHareket = cikisList.get(i);
 					if (arge) {
- 						Date girisZaman = girisHareket != null ? ortakIslemler.getSaniyeSifirla(girisHareket.getOrjinalZaman(), vg) : null;
+						Date girisZaman = girisHareket != null ? ortakIslemler.getSaniyeSifirla(girisHareket.getOrjinalZaman(), vg) : null;
 						Date cikisZaman = cikisHareket != null ? ortakIslemler.getSaniyeSifirla(cikisHareket.getOrjinalZaman(), vg) : null;
 						if (girisZaman == null || cikisZaman == null)
 							continue;

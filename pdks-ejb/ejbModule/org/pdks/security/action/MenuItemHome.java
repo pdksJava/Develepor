@@ -640,9 +640,9 @@ public class MenuItemHome extends EntityHome<MenuItem> implements Serializable {
 			description.setTipi(Tanim.TIPI_MENU_BILESENI);
 			description.setIslemTarihi(new Date());
 			description.setIslemYapan(authenticatedUser);
-			pdksEntityController.saveOrUpdate(session, entityManager, description);
+			
 		}
-
+		pdksEntityController.saveOrUpdate(session, entityManager, description);
 		try {
 			pdksEntityController.saveOrUpdate(session, entityManager, item);
 			pdksEntityController.sessionFlush(session);
