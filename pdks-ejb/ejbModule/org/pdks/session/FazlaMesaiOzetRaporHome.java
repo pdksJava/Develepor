@@ -938,6 +938,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		dataMap.put("bitTarih", denklestirmeDonemi.getBitisTarih());
 		dataMap.put("normalCalismaVardiya", normalCalismaVardiya);
 		dataMap.put("denklestirmeAyDurum", denklestirmeAyDurum);
+		dataMap.put("denklestirmeAy", denklestirmeAy);
 		dataMap.put("tatilGunleriMap", tatilGunleriMap);
 		fazlaMesaiOrtakIslemler.calismaPlaniDenklestir(dataMap, session);
 	}
@@ -1385,8 +1386,10 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 					puantaj.setDgSaatToplami(dgSaatToplami);
 					puantajDenklestirmeList.add(puantaj);
 				}
+				Date onayTarihi = denklestirmeAy != null ? denklestirmeAy.getOtomatikOnayIKBaslangicTarih() : null;
+				boolean tarihGecti = onayTarihi != null && onayTarihi.before(new Date());
 				boolean planGetir = sonCalismaSaat == null || bugun.before(sonCalismaSaat);
-				if (planGetir)
+				if (planGetir && tarihGecti == false)
 					calismaPlaniDenklestir(denklestirmeDonemi, puantajDenklestirmeList);
 
 				if (!fazlaMesaiVar) {
