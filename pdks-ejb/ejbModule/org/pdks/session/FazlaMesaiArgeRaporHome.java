@@ -995,6 +995,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 		}
 		List<AylikPuantaj> puantajList = new ArrayList();
+		boolean argeHaftaSonuCalismiyor = ortakIslemler.getParameterKey("argeHaftaSonuCalisiyor").equals("1") == false;
 
 		try {
 			departmanBolumAyni = sirket != null && sirket.isTesisDurumu() == false;
@@ -1159,6 +1160,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 				puantajToplam.setPdksPersonel(personelSablon);
 				puantajToplam.setVardiyaPlan(vardiyaPlanToplam);
 				List<VardiyaHafta> vardiyaHaftaSablonList = apSablon.getVardiyaHaftaList();
+
 				for (PersonelDenklestirmeTasiyici pdt : list) {
 					Personel personel = pdt.getPersonel();
 					if (!kimlikGoster)
@@ -1224,8 +1226,29 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							VardiyaGun vg = vmMap.get(vardiyaGun.getVardiyaDateStr());
 							Double normalSaat = 0.0d, dgsSuresi = 0.0d;
 							if (vg != null && vg.getId() != null) {
-
+								PersonelIzin personelIzin = vg.getIzin();
+								IzinTipi izinTipi = personelIzin != null ? personelIzin.getIzinTipi() : null;
 								int dayOfWeek = vg.getVardiyaDate() != null ? PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
+								if (argeHaftaSonuCalismiyor) {
+									if (dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY) {
+										if (izinTipi != null) {
+											BordroDetayTipi izinBordroDetayTipi = izinGrupMap != null ? ortakIslemler.getBordroDetayTipi(izinTipi, izinGrupMap) : null;
+											if (izinBordroDetayTipi != null) {
+												if ((izinBordroDetayTipi.equals(BordroDetayTipi.ARGE_IZIN) || izinBordroDetayTipi.equals(BordroDetayTipi.YILLIK_IZIN)) == false) {
+													if (dayOfWeek == Calendar.SATURDAY)
+														cumartesiCalisiyor = false;
+													else {
+														haftaSonuCalisiyor = false;
+														--cgsGun;
+														--maxGun;
+													}
+												}
+
+											}
+										}
+										continue;
+									}
+								}
 								double gunSure = cm.getSaat(dayOfWeek);
 								if (gunSure > 0.0d)
 									++maxGun;
@@ -1265,10 +1288,9 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 									if (tatilGunleriMap.containsKey(key) && vg.getIzin() == null) {
 										++resmiTatil;
 										normalSaat += gunSure;
-									} else if (vg.getIzin() != null) {
+									} else if (izinTipi != null) {
 										double sure = gunSure;
-										PersonelIzin personelIzin = vg.getIzin();
-										IzinTipi izinTipi = personelIzin.getIzinTipi();
+
 										if (izinTipi.isSenelikIzin()) {
 											normalSaat += sure;
 										} else {
@@ -1301,16 +1323,20 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							Double dgs = dgSaatToplam * 6.0d / toplamSaat;
 							int argeHaftaGun = dgs.intValue();
 							double kusurat = (dgs - argeHaftaGun) * 100.0d;
-							if (kusurat >= 50.0d && haftaSonuCalisiyor)
+							if (kusurat >= 50.0d)
 								++argeHaftaGun;
 
-							if (haftaSonuCalisiyor) {
-								double cgsSure = cgsGun * 0.5d * (toplamSaat / 6.0d);
-								if (dgSaatToplam > cgsSure)
+							double cgsSure = cgsGun * 0.5d * (toplamSaat / 6.0d);
+							if (dgSaatToplam > cgsSure) {
+								if (haftaSonuCalisiyor)
 									argeHaftaGun += 2;
-								if (fazlaGun > 0)
-									argeHaftaGun -= fazlaGun;
+								else if (cumartesiCalisiyor)
+									argeHaftaGun += 1;
 							}
+
+							if (fazlaGun > 0)
+								argeHaftaGun -= fazlaGun;
+
 							if (argeHaftaGun > maxGun)
 								argeHaftaGun = maxGun;
 
@@ -1395,6 +1421,13 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								if (vardiyaGun == null || key.equals(vardiyaGun.getVardiyaDateStr())) {
 									iterator2.remove();
 									break;
+								}
+								if (argeHaftaSonuCalismiyor) {
+									int gunHafta = vardiyaGun.getVardiyaDate() != null ? PdksUtil.getDateField(vardiyaGun.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
+									if (gunHafta == Calendar.SATURDAY || gunHafta == Calendar.SUNDAY) {
+										iterator2.remove();
+										break;
+									}
 								}
 							}
 						}

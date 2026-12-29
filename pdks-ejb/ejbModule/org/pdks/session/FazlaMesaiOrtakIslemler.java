@@ -3280,8 +3280,8 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 						if (argeHaftaSonuCalisiyor)
 							vardiyaGun.setArgeGun(null);
 						else {
-							iterator.remove();
-							continue;
+//							iterator.remove();
+//							continue;
 						}
 					} else
 						vardiyaGun.setArgeGun(true);
