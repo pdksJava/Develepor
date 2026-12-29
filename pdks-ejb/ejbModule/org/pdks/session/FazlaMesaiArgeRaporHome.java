@@ -1224,9 +1224,11 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							VardiyaGun vg = vmMap.get(vardiyaGun.getVardiyaDateStr());
 							Double normalSaat = 0.0d, dgsSuresi = 0.0d;
 							if (vg != null && vg.getId() != null) {
-								++maxGun;
+
 								int dayOfWeek = vg.getVardiyaDate() != null ? PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
 								double gunSure = cm.getSaat(dayOfWeek);
+								if (gunSure > 0.0d)
+									++maxGun;
 								vg.setHareketler(null);
 								vg.setGirisHareketleri(null);
 								vg.setCikisHareketleri(null);
