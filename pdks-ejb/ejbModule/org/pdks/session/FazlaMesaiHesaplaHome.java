@@ -3962,7 +3962,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 							logger.debug("");
 
 						if (toplamArge < gunSure) {
-							dgsSuresi = gunSure - toplamArge;
+							dgsSuresi = toplamArge;
 							// if (seciliCalismaModeli.getArgeMesaiGoster() == false)
 							// vg.setCalismaSuresi(vg.getCalismaSuresi() - toplamArge);
 						} else {
