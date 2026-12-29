@@ -102,7 +102,7 @@
 					</h:panelGrid>
 				</a4j:outputPanel>
 				<a4j:outputPanel id="denklestirmeDonemiTable">
-					<rich:panel rendered="#{not empty denklestirmeBordroRaporuHome.sirketler}">
+					<rich:panel rendered="#{not empty denklestirmeBordroRaporuHome.sirketler}" style="overflow: auto;">
 
 						<h:panelGrid columns="4">
 							<a4j:commandButton status="ajaxStatus" action="#{denklestirmeBordroRaporuHome.fillPersonelDenklestirmeList}" value="Getir"
