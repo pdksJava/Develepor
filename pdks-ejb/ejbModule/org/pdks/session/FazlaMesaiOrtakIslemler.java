@@ -865,7 +865,7 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 						if (pd.getSonDurum().equals(Boolean.TRUE) && (eksikCalisanVeriGetir != null && eksikCalisanVeriGetir)) {
 							double normalSaat = 0.0d, planlananSaaat = 0.0d;
 							CalismaModeli cm = pd.getCalismaModeli();
-							if (cm != null ) {
+							if (cm != null) {
 								try {
 									normalSaat = pd.getHesaplananSure().doubleValue();
 								} catch (Exception e) {
@@ -3279,8 +3279,10 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 					if (gunHafta == Calendar.SATURDAY || gunHafta == Calendar.SUNDAY) {
 						if (argeHaftaSonuCalisiyor)
 							vardiyaGun.setArgeGun(null);
-						else
+						else {
+							iterator.remove();
 							continue;
+						}
 					} else
 						vardiyaGun.setArgeGun(true);
 

@@ -1218,11 +1218,13 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						int cgsGun = cumartesiCalisiyor ? 1 : 0;
 
 						int resmiTatil = 0, fazlaGun = 0;
+						int maxGun = cgsGun + (haftaSonuCalisiyor ? 1 : 0);
 						for (VardiyaGun vardiyaGun : vh.getVardiyaGunler()) {
 							String key = vardiyaGun.getVardiyaDateStr();
 							VardiyaGun vg = vmMap.get(vardiyaGun.getVardiyaDateStr());
 							Double normalSaat = 0.0d, dgsSuresi = 0.0d;
-							if (vg != null) {
+							if (vg != null && vg.getId() != null) {
+								++maxGun;
 								int dayOfWeek = vg.getVardiyaDate() != null ? PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
 								double gunSure = cm.getSaat(dayOfWeek);
 								vg.setHareketler(null);
@@ -1252,7 +1254,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 										}
 
 									}
-									if (key.endsWith("1231"))
+									if (key.endsWith("1204"))
 										logger.debug("");
 									if (vg.getCalismaSuresi() > 0.0d && vardiyaGun.getArgeGun() != null && vardiyaGun.getArgeGun().booleanValue() == false)
 										++fazlaGun;
@@ -1307,8 +1309,8 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 								if (fazlaGun > 0)
 									argeHaftaGun -= fazlaGun;
 							}
-							if (argeHaftaGun > 7)
-								argeHaftaGun = 7;
+							if (argeHaftaGun > maxGun)
+								argeHaftaGun = maxGun;
 
 							vardiyaHafta.setDgs(argeHaftaGun);
 						}
@@ -1320,7 +1322,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						vardiyaHafta.setKusuratliArgeGun(kusuratliArgeGun);
 						int argeHaftaGun = kusuratliArgeGun.intValue();
 						double kusurat = (kusuratliArgeGun - argeHaftaGun) * 100.0d;
-						if (kusurat >= 50.0d)
+						if (kusurat >= 50.0d && haftaSonuCalisiyor)
 							++argeHaftaGun;
 						if (cumartesiCalisiyor == false) {
 							if (argeHaftaGun > cgsGun)
