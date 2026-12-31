@@ -21439,8 +21439,12 @@ public class OrtakIslemler implements Serializable {
 											sure = getSaatToplami(puantajData, gun, yemekList, session) * (ozelDurum ? ozelDurumSaat / normalCalismaSuresi : 1.0d);
 										pdksVardiyaGun.setCalismaSuresi(sure);
 									} else {
-										if (pdksVardiyaGun.getTatil() == null)
+										if (pdksVardiyaGun.getTatil() == null) {
+											if (pdksVardiyaGun.getVardiyaSaatDB() != null)
+												pdksVardiyaGun.setCalismaSuresi(pdksVardiyaGun.getVardiyaSaatDB().getCalismaSuresi());
+
 											sure = pdksVardiyaGun.getCalismaSuresi();
+										}
 
 									}
 
@@ -21685,6 +21689,7 @@ public class OrtakIslemler implements Serializable {
 										}
 										double ucmGun = toplamCalismaSure - gunMesaiMaxSure - fark;
 										ucretiOdenenMesaiSure += ucmGun;
+										logger.debug(pdksVardiyaGun.getVardiyaDateStr() + " " + ucmGun + " " + ucretiOdenenMesaiSure);
 										pdksVardiyaGun.setUcretiOdenenFazlaMesaiSaat(ucmGun);
 									}
 								}
@@ -24839,8 +24844,10 @@ public class OrtakIslemler implements Serializable {
 
 						// if (fazlaMesaiOnayla)
 						// calSure = 0;
+						if (vardiyaGun.getVardiyaDateStr().endsWith("1210"))
+							logger.debug(vardiyaGun.getCalismaSuresi());
 
-						if (calSure != 0.0d)
+						if (calSure != 0.0d )
 							vardiyaGun.addCalismaSuresi(PdksUtil.setSureDoubleTypeRounded(calSure, vardiyaGun.getYarimYuvarla()));
 						if (vardiyaGun.getIzinler() != null) {
 							double izinSaatSure = vardiyaGun.getSaatIzinSuresi(true);

@@ -2180,8 +2180,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 
 											vardiyaGunKontrol(puantaj, vardiyaGun, paramsMap);
 											if (denklestirmeAyDurum && vardiyaGun.isAyinGunu()) {
-												if (vardiyaGun.getDurum().booleanValue() == false && (vardiyaGun.getCalismaSuresi() > 0.0d && vardiyaGun.isBitmemisGun())) {
-													boolean islemDurum = ortakIslemler.saveGelecekVardiyaSaat(vardiyaGun, veriMap, session);
+												if (vardiyaGun.getDurum().booleanValue() == false && vardiyaGun.isBitmemisGun()) {
+													boolean islemDurum = vardiyaGun.isHareketHatali() == false && ortakIslemler.saveGelecekVardiyaSaat(vardiyaGun, veriMap, session);
 													if (islemDurum)
 														flushPuantaj = true;
 												}

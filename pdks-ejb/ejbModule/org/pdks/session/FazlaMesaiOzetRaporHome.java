@@ -930,6 +930,8 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 	protected void calismaPlaniDenklestir(DepartmanDenklestirmeDonemi denklestirmeDonemi, List<AylikPuantaj> puantajList) {
 		String idariVardiyaKisaAdi = ortakIslemler.getParameterKey("idariVardiyaKisaAdi");
 		Vardiya normalCalismaVardiya = ortakIslemler.getNormalCalismaVardiya(idariVardiyaKisaAdi, session);
+		Date onayTarihi = denklestirmeAy != null ? denklestirmeAy.getOtomatikOnayIKBaslangicTarih() : null;
+		boolean tarihGecti = onayTarihi != null && onayTarihi.before(new Date());
 		LinkedHashMap<String, Object> dataMap = new LinkedHashMap<String, Object>();
 		if (ortakIslemler.getParameterKeyHasStringValue("bayramAyirGun"))
 			dataMap.put("bayramAyirGun", ortakIslemler.getBayramAyirGun());
@@ -938,7 +940,8 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 		dataMap.put("bitTarih", denklestirmeDonemi.getBitisTarih());
 		dataMap.put("normalCalismaVardiya", normalCalismaVardiya);
 		dataMap.put("denklestirmeAyDurum", denklestirmeAyDurum);
-		dataMap.put("denklestirmeAy", denklestirmeAy);
+		if (tarihGecti)
+			dataMap.put("denklestirmeAy", denklestirmeAy);
 		dataMap.put("tatilGunleriMap", tatilGunleriMap);
 		fazlaMesaiOrtakIslemler.calismaPlaniDenklestir(dataMap, session);
 	}
@@ -1386,10 +1389,11 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 					puantaj.setDgSaatToplami(dgSaatToplami);
 					puantajDenklestirmeList.add(puantaj);
 				}
-				Date onayTarihi = denklestirmeAy != null ? denklestirmeAy.getOtomatikOnayIKBaslangicTarih() : null;
-				boolean tarihGecti = onayTarihi != null && onayTarihi.before(new Date());
 				boolean planGetir = sonCalismaSaat == null || bugun.before(sonCalismaSaat);
-				if (planGetir && tarihGecti == false)
+				// Date onayTarihi = denklestirmeAy != null ? denklestirmeAy.getOtomatikOnayIKBaslangicTarih() : null;
+				// boolean tarihGecti = onayTarihi != null && onayTarihi.before(new Date());
+				// if (planGetir && tarihGecti == false)
+				if (planGetir)
 					calismaPlaniDenklestir(denklestirmeDonemi, puantajDenklestirmeList);
 
 				if (!fazlaMesaiVar) {
@@ -1660,7 +1664,7 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							if (vardiyaGun.getIzin() == null && vardiyaGun.isZamanGelmedi()) {
 								toplamSure = vardiyaGun.getCalismaSuresi();
 							}
-							double saat = vardiyaGun.getUcretiOdenenFazlaMesaiSaat();
+							double saat = vardiyaGun.isFiiliHesapla() ? 0.0d : vardiyaGun.getUcretiOdenenFazlaMesaiSaat();
 							if (saat > 0.0d)
 								puantajUcretiOdenenSure += saat;
 							double gunMesaiMaxSure = vardiyaGun.isAksamVardiyaMaxCalismaVar() == false || fazlaMesaiMaxSure < 7.5d ? fazlaMesaiMaxSure : 7.5d;

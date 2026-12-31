@@ -482,7 +482,7 @@ public class VardiyaGun extends BaseObject {
 
 	public void setCalismaSuresi(double value) {
 
-		if (this.getVardiyaDateStr().endsWith("1214"))
+		if (this.getVardiyaDateStr().endsWith("1210"))
 			if (value != 0.0d) {
 				logger.debug("setCalismaSuresi " + value);
 			}
@@ -491,7 +491,7 @@ public class VardiyaGun extends BaseObject {
 
 	@Transient
 	public void addCalismaSuresi(double value) {
-		if (this.getVardiyaDateStr().endsWith("1214")) {
+		if (this.getVardiyaDateStr().endsWith("1210")) {
 			if (value != 0.0d)
 				logger.debug("addCalismaSuresi " + value);
 		}

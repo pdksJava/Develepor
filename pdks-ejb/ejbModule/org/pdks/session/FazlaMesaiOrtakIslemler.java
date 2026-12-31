@@ -431,6 +431,8 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 		KapiView manuelGiris = dataMap.containsKey("manuelGirisKapi") ? (KapiView) dataMap.get("manuelGirisKapi") : null;
 		KapiView manuelCikis = dataMap.containsKey("manuelCikisKapi") ? (KapiView) dataMap.get("manuelCikisKapi") : null;
 		Date bayramAyirGun = dataMap.containsKey("bayramAyirGun") ? (Date) dataMap.get("bayramAyirGun") : null;
+		DenklestirmeAy dm = dataMap.containsKey("denklestirmeAy") ? (DenklestirmeAy) dataMap.get("denklestirmeAy") : null;
+		boolean fiiliHesapla = dm != null;
 		if (manuelGiris == null && manuelCikis == null) {
 			HashMap<String, KapiView> manuelKapiMap = ortakIslemler.getManuelKapiMap(null, session);
 			manuelGiris = manuelKapiMap.get(Kapi.TIPI_KODU_GIRIS);
@@ -615,11 +617,23 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 						netSure = islemVardiya.getNetCalismaSuresi();
 						netSureMap.put(islemVardiya.getId(), netSure);
 					}
-					vg.addCalismaSuresi(netSure);
+					boolean ekle = true;
+					if (fiiliHesapla && vg.getVardiyaSaatDB() != null) {
+						if (vg.getDurum() || vg.isBitmemisGun()) {
+							vg.setFiiliHesapla(fiiliHesapla);
+							VardiyaSaat vs = vg.getVardiyaSaatDB();
+							// logger.info(vg.getVardiyaDateStr() + " " + vs.getCalismaSuresi());
+							vg.setCalismaSuresi(vs.getCalismaSuresi());
+							ekle = false;
+						}
+					}
+					if (ekle)
+						vg.addCalismaSuresi(netSure);
+
 				}
 
 			}
-			if (manuelGiris != null && manuelCikis != null)
+			if (manuelGiris != null && manuelCikis != null && fiiliHesapla == false)
 				ortakIslemler.bayramGecisleriAyir(manuelGiris, manuelCikis, tatilGunleriMap, ap.getVardiyalar(), personelView, session);
 			try {
 
@@ -635,7 +649,7 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 
 				}
 				ap.setFazlaMesaiHesapla(false);
-				ortakIslemler.aylikPlanSureHesapla(manuelGiris, manuelCikis, false, normalCalismaVardiya, true, ap, false, tatilGunleriMap, session);
+				ortakIslemler.aylikPlanSureHesapla(manuelGiris, manuelCikis, fiiliHesapla, normalCalismaVardiya, true, ap, false, tatilGunleriMap, session);
 
 			} catch (Exception exy) {
 				logger.error(exy);
@@ -3280,8 +3294,8 @@ public class FazlaMesaiOrtakIslemler implements Serializable {
 						if (argeHaftaSonuCalisiyor)
 							vardiyaGun.setArgeGun(null);
 						else {
-//							iterator.remove();
-//							continue;
+							// iterator.remove();
+							// continue;
 						}
 					} else
 						vardiyaGun.setArgeGun(true);
