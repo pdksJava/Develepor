@@ -15592,6 +15592,51 @@ public class OrtakIslemler implements Serializable {
 	}
 
 	/**
+	 * @param vg
+	 * @param veriMap
+	 * @param session
+	 * @return
+	 */
+	public boolean saveGelecekVardiyaSaat(VardiyaGun vg, HashMap<String, Object> veriMap, Session session) {
+		boolean flush = false;
+		VardiyaSaat vs = vg.getVardiyaSaat();
+		boolean saatGuncelle = vs == null;
+		if (saatGuncelle) {
+			vs = new VardiyaSaat();
+			vs.setNormalSure(vg.isIzinli() == false && vg.getVardiya().isCalisma() ? vg.getVardiya().getNetCalismaSuresi() : 0.0d);
+
+		}
+		if (vs != null) {
+			vs.setGuncellendi(false);
+			vs.setCalismaSuresi(vg.getCalismaSuresi());
+			vs.setResmiTatilSure(vg.getResmiTatilSure());
+			if (vs.isGuncellendi()) {
+				vs.setGuncellemeTarihi(vg.getSonIslemTarihi());
+				VardiyaEkSaat ekSaat = vs.getEkSaat();
+				if (vg.getResmiTatilSure() > 0.0d || ekSaat != null) {
+					if (ekSaat == null)
+						ekSaat = new VardiyaEkSaat();
+					ekSaat.setResmiTatilSure(vg.getResmiTatilSure());
+					boolean updateEkDurum = saveOrUpdate(session, veriMap, ekSaat);
+					if (updateEkDurum)
+						vs.setEkSaat(ekSaat);
+				}
+				boolean updateDurum = saveOrUpdate(session, veriMap, vs);
+				if (updateDurum)
+					flush = true;
+			}
+
+			if (saatGuncelle) {
+				vg.setVardiyaSaat(vs);
+				boolean updateDurum = saveOrUpdate(session, veriMap, vg);
+				if (updateDurum)
+					flush = true;
+			}
+		}
+		return flush;
+	}
+
+	/**
 	 * @param object
 	 * @param user
 	 * @param session

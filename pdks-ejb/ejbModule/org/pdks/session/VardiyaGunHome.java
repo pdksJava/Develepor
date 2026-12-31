@@ -8274,13 +8274,35 @@ public class VardiyaGunHome extends EntityHome<VardiyaPlan> implements Serializa
 					}
 
 					if (puantaj.getVardiyalar() != null) {
+						HashMap<String, Object> veriMap = new HashMap<String, Object>();
+						veriMap.put("spCalismaSaatGuncelleVar", FazlaMesaiOrtakIslemler.isSpCalismaSaatGuncelleVar());
+						veriMap.put("spPersonelDenklestirmeGuncelleVar", FazlaMesaiOrtakIslemler.isSpPersonelDenklestirmeGuncelleVar() || FazlaMesaiOrtakIslemler.isSpPersonelDenklestirmeJsonVar());
+						veriMap.put("user", user != null ? user : authenticatedUser);
+						veriMap.put("planEkran", Boolean.TRUE);
+						boolean flush = false;
 						for (Iterator iterator2 = puantaj.getVardiyalar().iterator(); iterator2.hasNext();) {
 							VardiyaGun pdksVardiyaGun = (VardiyaGun) iterator2.next();
 							if (pdksVardiyaGun.isFazlaMesaiTalepDurum())
 								setFazlaMesaiTalepVar(Boolean.TRUE);
 							pdksVardiyaGun.setAyinGunu(list.contains(pdksVardiyaGun.getVardiyaDateStr()));
-						}
+							if (denklestirmeAyDurum == false || pdksVardiyaGun.isAyinGunu() == false) {
+								continue;
+							}
+							Vardiya vardiya = pdksVardiyaGun.getVardiya();
+							if (vardiya == null || (vardiya.isCalisma() == false && pdksVardiyaGun.getCalismaSuresi() == 0.0)) {
+								continue;
+							}
+							if (pdksVardiyaGun.getVardiyaDate().before(bugunTarih) == false && pdksVardiyaGun.isIzinli() == false && pdksVardiyaGun.getDurum().booleanValue() == false) {
 
+								boolean islemDurum = ortakIslemler.saveGelecekVardiyaSaat(pdksVardiyaGun, veriMap, session);
+								if (islemDurum)
+									flush = true;
+
+							}
+
+						}
+						if (flush)
+							pdksEntityController.sessionFlush(session);
 					}
 					if (!fazlaMesaiTalepVar && planGirisi)
 						setFazlaMesaiTalepVar(puantaj.isFazlaMesaiTalepVar());
