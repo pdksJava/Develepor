@@ -2117,6 +2117,11 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 									vgMap = null;
 								}
 								setSeciliAylikPuantaj(puantaj);
+								HashMap<String, Object> veriMap = new HashMap<String, Object>();
+								veriMap.put("spCalismaSaatGuncelleVar", FazlaMesaiOrtakIslemler.isSpCalismaSaatGuncelleVar());
+								veriMap.put("spPersonelDenklestirmeGuncelleVar", FazlaMesaiOrtakIslemler.isSpPersonelDenklestirmeGuncelleVar() || FazlaMesaiOrtakIslemler.isSpPersonelDenklestirmeJsonVar());
+								veriMap.put("user", getPdksUser() != null ? getPdksUser() : authenticatedUser);
+								veriMap.put("planEkran", Boolean.FALSE);
 								for (Iterator iterator = puantaj.getVardiyalar().iterator(); iterator.hasNext();) {
 									VardiyaGun vardiyaGun = (VardiyaGun) iterator.next();
 									String key = vardiyaGun.getVardiyaDateStr();
@@ -2174,21 +2179,27 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 											vardiyaGun.setFazlaMesaiTalepOnayliDurum(Boolean.FALSE);
 
 											vardiyaGunKontrol(puantaj, vardiyaGun, paramsMap);
-
-											if (denklestirmeAyDurum && vardiyaGun.isAyinGunu() && vardiyaGun.getGecersizHareketler() != null) {
-												for (Iterator iterator2 = vardiyaGun.getGecersizHareketler().iterator(); iterator2.hasNext();) {
-													HareketKGS hareketKGS = (HareketKGS) iterator2.next();
-													HareketKGS mukerrerHareket = hareketKGS.getMukerrerHareket();
-													if (hareketKGS.getId() != null && mukerrerHareket != null) {
-														gecersizHareketMap.put(hareketKGS.getId(), hareketKGS);
-														mukerrerHareket.setVardiyaGun(vardiyaGun);
-														gecersizHareketMap.put(mukerrerHareket.getId(), mukerrerHareket);
-														gecersizHareketler.add(hareketKGS);
-													}
-													hareketKGS.setVardiyaGun(vardiyaGun);
-
+											if (denklestirmeAyDurum && vardiyaGun.isAyinGunu()) {
+												if (vardiyaGun.getDurum().booleanValue() == false && (vardiyaGun.getCalismaSuresi() > 0.0d && vardiyaGun.isBitmemisGun())) {
+													boolean islemDurum = ortakIslemler.saveGelecekVardiyaSaat(vardiyaGun, veriMap, session);
+													if (islemDurum)
+														flushPuantaj = true;
 												}
-												vardiyaGun.setGecersizHareketler(null);
+												if (vardiyaGun.getGecersizHareketler() != null) {
+													for (Iterator iterator2 = vardiyaGun.getGecersizHareketler().iterator(); iterator2.hasNext();) {
+														HareketKGS hareketKGS = (HareketKGS) iterator2.next();
+														HareketKGS mukerrerHareket = hareketKGS.getMukerrerHareket();
+														if (hareketKGS.getId() != null && mukerrerHareket != null) {
+															gecersizHareketMap.put(hareketKGS.getId(), hareketKGS);
+															mukerrerHareket.setVardiyaGun(vardiyaGun);
+															gecersizHareketMap.put(mukerrerHareket.getId(), mukerrerHareket);
+															gecersizHareketler.add(hareketKGS);
+														}
+														hareketKGS.setVardiyaGun(vardiyaGun);
+
+													}
+													vardiyaGun.setGecersizHareketler(null);
+												}
 											}
 
 											if (izinCalismaUyariDurum.equals("1") && vardiyaGun.getIzin() != null) {
