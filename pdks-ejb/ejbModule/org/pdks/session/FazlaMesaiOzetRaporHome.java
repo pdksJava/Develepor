@@ -1390,10 +1390,12 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 					puantajDenklestirmeList.add(puantaj);
 				}
 				boolean planGetir = sonCalismaSaat == null || bugun.before(sonCalismaSaat);
-				// Date onayTarihi = denklestirmeAy != null ? denklestirmeAy.getOtomatikOnayIKBaslangicTarih() : null;
-				// boolean tarihGecti = onayTarihi != null && onayTarihi.before(new Date());
-				// if (planGetir && tarihGecti == false)
-				if (planGetir)
+				Date onayTarihi = denklestirmeAy != null ? denklestirmeAy.getOtomatikOnayIKBaslangicTarih() : null;
+				boolean tarihGecti = onayTarihi != null && onayTarihi.before(new Date());
+				if (tarihGecti)
+					tarihGecti = authenticatedUser.isIK() == false;
+				if (planGetir && tarihGecti == false)
+					// if (planGetir)
 					calismaPlaniDenklestir(denklestirmeDonemi, puantajDenklestirmeList);
 
 				if (!fazlaMesaiVar) {
