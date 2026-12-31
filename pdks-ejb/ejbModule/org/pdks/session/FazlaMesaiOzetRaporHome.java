@@ -1393,9 +1393,8 @@ public class FazlaMesaiOzetRaporHome extends EntityHome<DepartmanDenklestirmeDon
 				Date onayTarihi = denklestirmeAy != null ? denklestirmeAy.getOtomatikOnayIKBaslangicTarih() : null;
 				boolean tarihGecti = onayTarihi != null && onayTarihi.before(new Date());
 				if (tarihGecti)
-					tarihGecti = authenticatedUser.isIK() == false;
+					tarihGecti = authenticatedUser.isIK();
 				if (planGetir && tarihGecti == false)
-					// if (planGetir)
 					calismaPlaniDenklestir(denklestirmeDonemi, puantajDenklestirmeList);
 
 				if (!fazlaMesaiVar) {
