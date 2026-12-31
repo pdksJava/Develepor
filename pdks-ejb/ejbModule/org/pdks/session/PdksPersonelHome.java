@@ -726,6 +726,11 @@ public class PdksPersonelHome extends EntityHome<Personel> implements Serializab
 		Long pdksDepartmanId = pdksPersonel.getSirket() != null ? pdksPersonel.getSirket().getDepartman().getId() : null;
 		Long tesisId = pdksPersonel.getTesis() != null ? pdksPersonel.getTesis().getId() : null;
 		calismaModeliList = ortakIslemler.getCalismaModeliList(pdksPersonel.getSirket(), pdksPersonel.getTesis(), pdksDepartmanId, true, session);
+		CalismaModeli calismaModeli = pdksPersonel.getCalismaModeli();
+		Long oncekiId = calismaModeli != null ? calismaModeli.getId() : null;
+		if (pdksPersonel.getSablon() != null && pdksPersonel.getSablon().getCalismaModeli() != null)
+			oncekiId = pdksPersonel.getSablon().getCalismaModeli().getId();
+		calismaModeli = null;
 		// calismaModeliList = pdksEntityController.getSQLParamByFieldList(CalismaModeli.TABLE_NAME, CalismaModeli.COLUMN_NAME_DURUM, 1, CalismaModeli.class, session);
 		for (Iterator iterator = calismaModeliList.iterator(); iterator.hasNext();) {
 			CalismaModeli cm = (CalismaModeli) iterator.next();
@@ -750,8 +755,14 @@ public class PdksPersonelHome extends EntityHome<Personel> implements Serializab
 			}
 			if (pdksPersonel.getCalismaModeli() == null && cm.isIdariModelMi())
 				pdksPersonel.setCalismaModeli(cm);
+			if (oncekiId != null && cm.getId().equals(oncekiId))
+				calismaModeli = cm;
 		}
 		calismaModeliList = PdksUtil.sortObjectStringAlanList(calismaModeliList, "getAciklama", null);
+		if (calismaModeliList.size() == 1)
+			calismaModeli = calismaModeliList.get(0);
+		if (calismaModeli != null)
+			pdksPersonel.setCalismaModeli(calismaModeli);
 		if (pdksPersonel.isCalisiyor() == false && pdksPersonel.getCalismaModeli() != null && pdksPersonel.getCalismaModeli().getDurum().equals(Boolean.FALSE))
 			calismaModeliList.add(pdksPersonel.getCalismaModeli());
 	}
@@ -775,7 +786,12 @@ public class PdksPersonelHome extends EntityHome<Personel> implements Serializab
 		try {
 			Personel pdksPersonel = getInstance();
 			Departman pdksDepartman = pdksPersonel.getSirket() != null ? pdksPersonel.getSirket().getDepartman() : null;
+			VardiyaSablonu vs = pdksPersonel.getSablon();
+			Long oncekiId = vs != null ? vs.getId() : null;
+			if (pdksPersonel.getCalismaModeli() != null && pdksPersonel.getCalismaModeli().getBagliVardiyaSablonu() != null)
+				oncekiId = pdksPersonel.getCalismaModeli().getBagliVardiyaSablonu().getId();
 			sablonlar.clear();
+			vs = null;
 			Long departmanId = pdksDepartman != null ? pdksDepartman.getId() : null;
 			sablonList = ortakIslemler.getVardiyaSablonuList(pdksPersonel.getSirket(), pdksPersonel.getTesis(), departmanId, session);
 			for (Iterator iterator = sablonList.iterator(); iterator.hasNext();) {
@@ -783,9 +799,15 @@ public class PdksPersonelHome extends EntityHome<Personel> implements Serializab
 				Departman departman = vardiyaSablonu.getSirket() != null ? vardiyaSablonu.getSirket().getDepartman() : vardiyaSablonu.getDepartman();
 				if (departman != null && pdksDepartman != null && !pdksDepartman.getId().equals(departman.getId()))
 					iterator.remove();
+				else if (oncekiId != null && vardiyaSablonu.getId().equals(oncekiId))
+					vs = vardiyaSablonu;
 
 			}
 			if (!sablonList.isEmpty()) {
+				if (sablonList.size() == 1)
+					vs = sablonList.get(0);
+				if (vs != null)
+					pdksPersonel.setSablon(vs);
 				sablonlar.addAll(sablonList);
 				boolean degistir = pdksPersonel.getId() == null;
 				if (!degistir) {
