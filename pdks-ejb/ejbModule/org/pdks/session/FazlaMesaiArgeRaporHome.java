@@ -1223,6 +1223,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 						int maxGun = cgsGun + (haftaSonuCalisiyor ? 1 : 0);
 						for (VardiyaGun vardiyaGun : vh.getVardiyaGunler()) {
 							String key = vardiyaGun.getVardiyaDateStr();
+							Tatil tatil = vardiyaGun.getTatil();
 							VardiyaGun vg = vmMap.get(vardiyaGun.getVardiyaDateStr());
 							Double normalSaat = 0.0d, dgsSuresi = 0.0d;
 							if (vg != null && vg.getId() != null) {
@@ -1272,6 +1273,7 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 
 								puantaj.getVgMap().put(key, vg);
 								if (vg.getId() != null) {
+
 									if (vardiyaGun.getArgeGun() == null) {
 										if (vg.getCalismaSuresi() > 0.0d) {
 											vardiyaGun.setArgeGun(false);
@@ -1279,16 +1281,16 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 										}
 
 									}
-									if (key.endsWith("1204"))
-										logger.debug("");
+
 									if (vg.getCalismaSuresi() > 0.0d && vardiyaGun.getArgeGun() != null && vardiyaGun.getArgeGun().booleanValue() == false)
 										++fazlaGun;
 
 									VardiyaSaat vs = vg.getVardiyaSaat();
-									if (tatilGunleriMap.containsKey(key) && vg.getIzin() == null) {
-										++resmiTatil;
-										normalSaat += gunSure;
-									} else if (izinTipi != null) {
+									if (key.endsWith("0101")) {
+										if (tatil != null)
+											logger.debug("");
+									}
+									if (izinTipi != null) {
 										double sure = gunSure;
 
 										if (izinTipi.isSenelikIzin()) {
@@ -1303,6 +1305,10 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 									} else if (vs != null) {
 										dgsSuresi = gunSure - (vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d);
 										normalSaat = gunSure - dgsSuresi;
+										if (tatilGunleriMap.containsKey(key) && vg.getIzin() == null) {
+											++resmiTatil;
+
+										}
 									}
 
 								}
