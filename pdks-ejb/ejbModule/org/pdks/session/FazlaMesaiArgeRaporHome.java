@@ -1227,13 +1227,16 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 							VardiyaGun vg = vmMap.get(vardiyaGun.getVardiyaDateStr());
 							Double normalSaat = 0.0d, dgsSuresi = 0.0d;
 							if (vg != null && vg.getId() != null) {
+								boolean resmiTatilGunu = tatilGunleriMap.containsKey(key);
 								PersonelIzin personelIzin = vg.getIzin();
 								IzinTipi izinTipi = personelIzin != null ? personelIzin.getIzinTipi() : null;
+								BordroDetayTipi izinBordroDetayTipi = izinTipi != null && izinGrupMap != null ? ortakIslemler.getBordroDetayTipi(izinTipi, izinGrupMap) : null;
 								int dayOfWeek = vg.getVardiyaDate() != null ? PdksUtil.getDateField(vg.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
+
 								if (argeHaftaSonuCalismiyor) {
 									if (dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY) {
-										if (izinTipi != null) {
-											BordroDetayTipi izinBordroDetayTipi = izinGrupMap != null ? ortakIslemler.getBordroDetayTipi(izinTipi, izinGrupMap) : null;
+
+										if (izinTipi != null || vg.isIzinli()) {
 											if (izinBordroDetayTipi != null) {
 												if ((izinBordroDetayTipi.equals(BordroDetayTipi.ARGE_IZIN) || izinBordroDetayTipi.equals(BordroDetayTipi.YILLIK_IZIN)) == false) {
 													if (dayOfWeek == Calendar.SATURDAY)
@@ -1243,10 +1246,13 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 														--cgsGun;
 														--maxGun;
 													}
+													resmiTatilGunu = false;
 												}
 
 											}
 										}
+										if (resmiTatilGunu)
+											++resmiTatil;
 										continue;
 									}
 								}
@@ -1290,25 +1296,27 @@ public class FazlaMesaiArgeRaporHome extends EntityHome<DepartmanDenklestirmeDon
 										if (tatil != null)
 											logger.debug("");
 									}
-									if (izinTipi != null) {
+									boolean izinSureVar = false;
+									if (izinTipi != null || vg.isIzinli()) {
 										double sure = gunSure;
 
 										if (izinTipi.isSenelikIzin()) {
+											izinSureVar = true;
 											normalSaat += sure;
 										} else {
-											BordroDetayTipi izinBordroDetayTipi = izinGrupMap != null ? ortakIslemler.getBordroDetayTipi(izinTipi, izinGrupMap) : null;
 											if (izinBordroDetayTipi != null) {
-												if (izinBordroDetayTipi.equals(BordroDetayTipi.ARGE_IZIN) || izinBordroDetayTipi.equals(BordroDetayTipi.YILLIK_IZIN))
+												if (izinBordroDetayTipi.equals(BordroDetayTipi.ARGE_IZIN) || izinBordroDetayTipi.equals(BordroDetayTipi.YILLIK_IZIN)) {
+													izinSureVar = true;
 													normalSaat += sure;
+												}
 											}
 										}
 									} else if (vs != null) {
 										dgsSuresi = gunSure - (vs.getDgsSuresi() != null ? vs.getDgsSuresi().doubleValue() : 0.0d);
 										normalSaat = gunSure - dgsSuresi;
-										if (tatilGunleriMap.containsKey(key) && vg.getIzin() == null) {
+										if (resmiTatilGunu && (vg.isIzinli() == false || izinSureVar == false))
 											++resmiTatil;
 
-										}
 									}
 
 								}
