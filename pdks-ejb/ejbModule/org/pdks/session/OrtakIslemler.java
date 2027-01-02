@@ -15607,11 +15607,12 @@ public class OrtakIslemler implements Serializable {
 
 		}
 		if (vs != null) {
-			vs.setGuncellendi(false);
+			vs.setGuncellendi(vs.getId() == null);
 			vs.setCalismaSuresi(vg.getCalismaSuresi());
 			vs.setResmiTatilSure(vg.getResmiTatilSure());
 			if (vs.isGuncellendi()) {
-				vs.setGuncellemeTarihi(vg.getSonIslemTarihi());
+				if (vs.getId() != null)
+					vs.setGuncellemeTarihi(vg.getSonIslemTarihi());
 				VardiyaEkSaat ekSaat = vs.getEkSaat();
 				if (vg.getResmiTatilSure() > 0.0d || ekSaat != null) {
 					if (ekSaat == null)
@@ -24847,7 +24848,7 @@ public class OrtakIslemler implements Serializable {
 						if (vardiyaGun.getVardiyaDateStr().endsWith("1210"))
 							logger.debug(vardiyaGun.getCalismaSuresi());
 
-						if (calSure != 0.0d )
+						if (calSure != 0.0d)
 							vardiyaGun.addCalismaSuresi(PdksUtil.setSureDoubleTypeRounded(calSure, vardiyaGun.getYarimYuvarla()));
 						if (vardiyaGun.getIzinler() != null) {
 							double izinSaatSure = vardiyaGun.getSaatIzinSuresi(true);

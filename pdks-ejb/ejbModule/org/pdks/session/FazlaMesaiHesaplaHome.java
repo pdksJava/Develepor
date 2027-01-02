@@ -4817,7 +4817,7 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 		Date aksamVardiyaBitisZamani = null, aksamVardiyaBaslangicZamani = null;
 		Vardiya vardiya = vGun.getVardiya();
 		String key1 = vGun.getVardiyaDateStr(), vardiyaKey = vGun.getVardiyaKeyStr();
-		if (key1.endsWith("1219"))
+		if (key1.endsWith("0102"))
 			logger.debug("");
 		if (denklestirmeAyDurum && vGun.getGecersizHareketler() != null) {
 			if (vGun.getFazlaMesailer() != null) {
@@ -5431,7 +5431,8 @@ public class FazlaMesaiHesaplaHome extends EntityHome<DepartmanDenklestirmeDonem
 			haftaCalismaSuresi += vGun.getHaftaCalismaSuresi();
 		}
 		if (denklestirmeAyDurum) {
-
+			if (key1.endsWith("0102"))
+				logger.debug("");
 			int dayOfWeek = vGun.getVardiyaDate() != null ? PdksUtil.getDateField(vGun.getVardiyaDate(), Calendar.DAY_OF_WEEK) : 0;
 			double gunSure = cm.getSaat(dayOfWeek);
 			if (gunSure > 0.0d) {
